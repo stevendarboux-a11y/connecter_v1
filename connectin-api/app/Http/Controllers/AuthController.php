@@ -57,6 +57,15 @@ class AuthController extends Controller
             'message' => 'Connexion réussie',
             'token' => $token,
         ]);
+    }
 
+    public function logout(Request $request)
+    {
+        // Supprimer le token actif de l'utilisateur afin de le déconnecter
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json ([
+            'message' => 'Déconnexion réussie'
+        ]);
     }
 }
