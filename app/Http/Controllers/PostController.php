@@ -26,5 +26,22 @@ class PostController extends Controller
         'post' => $post
     ], 201);
 }
+   public function index(){
+
+     $posts = Post::with(['user','comments.user'])
+       ->withCount(['likes','comments'])
+       ->orderBy('created_at','desc')
+       ->get();
+    return response()->json($posts, 200);
+   }
+
+   public function show($id){
+
+    $post = Post::with(['user','comments.user'])
+      ->withCount(['likes','comments'])
+      ->findOrFail($id);
+    return response()->json($post,200);
+   }
+
 
 }
