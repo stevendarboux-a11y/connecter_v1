@@ -27,9 +27,32 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request)
     {
-        //
+        $user = $request->user();
+
+        // Validation des données
+        $validated = $request->validate([
+            'username' => 'sometimes|required|string|unique:users,username,' . $user->id,
+            'email' => 'sometimes|required|string|email|unique:users,email,' . $user->id,
+            'password' => 'sometimes|required|string|min:8|confirmed',
+            'first_name' => 'sometimes|required|string',
+            'last_name' => 'sometimes|required|string',
+        ]);
+
+        // Mise à jour de l'utilisateur
+        $user->update($validated);
+
+        return response()->json([
+            'message' => 'Utilisateur mis à jour avec succès',
+            'user' => [
+                'id' => $user->id,
+                'username' => $user->username,
+                'email' => $user->email,
+                'first_name' => $user->first_name,
+                'last_name' => $user->last_name,
+            ]
+        ]);
     }
 
     /**
