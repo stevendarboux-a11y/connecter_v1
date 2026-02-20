@@ -62,13 +62,26 @@ class UserController extends Controller
     {
         $user = $request->user();
 
-        // Supprimer l'intégralité des données associées à l'utilisateur
-        $user->comments()->forceDelete();
-        $user->posts()->forceDelete();
-        $user->forceDelete();
+        // On récupère le choix envoyé par le front
+        $deleteContent = $request->boolean('delete_content');
+
+        if ($deleteContent) {
+            // OPTION 1 : suppression totale de l'utilisateur et de son contenu
+            $user->comments()->forceDelete();
+            $user->posts()->forceDelete();
+            $user->forceDelete();
+
+            return response()->json([
+                'message' => 'Compte et contenu supprimés définitivement.'
+            ]);
+        }
+
+        // OPTION 2 : conservation du contenu avec un auteur "Utilisateur supprimé"
+        $user->likes()->delete(); // suppression des likes uniquement
+        $user->delete(); // soft delete de l'utilisateur uniquement
 
         return response()->json([
-            'message' => 'Compte et données associées supprimés avec succès'
+            'message' => 'Compte supprimé. Le contenu est conservé.'
         ]);
     }
 }
