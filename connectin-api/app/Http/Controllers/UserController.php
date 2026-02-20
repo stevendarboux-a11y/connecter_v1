@@ -62,6 +62,10 @@ class UserController extends Controller
     {
         $user = $request->user();
 
+        $request->validate([
+            'delete_content' => 'required|boolean'
+        ]);
+
         // On récupère le choix envoyé par le front
         $deleteContent = $request->boolean('delete_content');
 
