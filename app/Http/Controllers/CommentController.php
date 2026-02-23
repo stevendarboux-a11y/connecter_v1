@@ -45,4 +45,28 @@ class CommentController extends Controller
         'comment' => $comment
     ], 201);
 }
+
+public function update(Request $request, $id){
+    // 1. Récupérer le commentaire
+        $comment = Comment::findOrFail($id);
+        // 2. Vérifier le propriétaire
+        if ($comment->user_id !== auth()->id()) {
+            return response()->json([
+                'message' => 'Vous n\'êtes pas autorisé à modifier ce commenter'
+            ], 403);
+        }
+        // 3. Valider les données
+        $validated = $request->validate([
+            "content" => "required|string|max:1000",
+        ]);
+        // 4. Mettre à jour
+        $comment->update($validated);
+        // 5. Charger les relations
+        $comment->load(['user']);
+        // Retourner la réponse
+        return response()->json([
+            'message' => 'Commentaire modifier avec succès',
+            'comment' => $comment
+        ], 200);
+}
 }
