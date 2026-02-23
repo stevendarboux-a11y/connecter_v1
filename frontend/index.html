@@ -1,49 +1,68 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connect'In - Fil d'actualité</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="src/css/output.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+    <title>Connect'In | Accueil</title>
 </head>
-<body class="bg-gray-100 font-roboto">
 
-    <nav class="bg-blue-600 text-white shadow-lg sticky top-0 z-50">
-        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
-            <h1 class="text-2xl font-bold tracking-tight">Connect'In</h1>
-            <div class="space-x-4">
-                <button class="hover:text-blue-200"><i class="fa-solid fa-user"></i> Profil</button>
-                <button id="logoutBtn" class="bg-blue-700 px-3 py-1 rounded hover:bg-blue-800">Déconnexion</button>
-            </div>
-        </div>
-    </nav>
+<body class="antialiased font-['Questrial',sans-serif]">
 
-    <main class="max-w-2xl mx-auto mt-8 px-4">
-        <div class="bg-white rounded-lg shadow p-4 mb-6">
-            <textarea id="postContent" class="w-full border-gray-200 rounded-lg p-3 focus:ring-2 focus:ring-blue-500 outline-none" rows="3" placeholder="Quoi de neuf, collègue ?"></textarea>
-            <div class="flex justify-between mt-3">
-                <button class="text-gray-500 hover:text-blue-600"><i class="fa-solid fa-image"></i> Photo</button>
-                <button id="submitPost" class="bg-blue-600 text-white px-6 py-2 rounded-full font-semibold hover:bg-blue-700 transition">Publier</button>
-            </div>
-        </div>
+    <section
+        class="relative min-h-screen w-full flex flex-col justify-center px-10 md:px-20 bg-[url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070')] bg-cover bg-center bg-no-repeat">
 
-        <div id="feed" class="space-y-6">
-            <div class="animate-pulse flex space-x-4 p-4 bg-white rounded-lg shadow">
-                <div class="rounded-full bg-slate-200 h-10 w-10"></div>
-                <div class="flex-1 space-y-6 py-1">
-                    <div class="h-2 bg-slate-200 rounded"></div>
-                    <div class="space-y-3">
-                        <div class="grid grid-cols-3 gap-4">
-                            <div class="h-2 bg-slate-200 rounded col-span-2"></div>
-                            <div class="h-2 bg-slate-200 rounded col-span-1"></div>
-                        </div>
+        <div class="absolute inset-0 bg-black/50"></div>
+
+        <div class="relative z-10 max-w-4xl">
+            <h1 class="text-white text-6xl md:text-8xl font-bold leading-tight mb-8">
+                Prêt <br> à interagir ?
+            </h1>
+
+            <div class="w-full h-px bg-white/30 mb-12"></div>
+
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+                <p class="text-white text-xl md:text-2xl max-w-md leading-relaxed">
+                    L'espace privilégié pour échanger, partager vos succès et renforcer les liens avec vos collègues de
+                    bureau.
+                </p>
+
+                <a href="login.html"
+                    class="group flex items-center gap-4 bg-[#E2F167] rounded-full pl-8 pr-2 py-2 hover:scale-105 transition-all duration-300 w-fit">
+                    <span class="text-slate-900 font-bold uppercase tracking-tight">Connexion</span>
+                    <div
+                        class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-slate-900 group-hover:translate-x-1 transition-transform">
+                        <i class="fa-solid fa-arrow-right"></i>
                     </div>
-                </div>
+                </a>
+
+                <a href="register.html"
+                    class="group flex items-center gap-4 bg-white/10 backdrop-blur-sm hover:bg-white/20 rounded-full pl-8 pr-2 py-2 hover:scale-105 transition-all duration-300 w-fit">
+                    <span class="text-white font-bold uppercase tracking-tight">S'inscrire</span>
+                    <div
+                        class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-slate-900 group-hover:translate-x-1 transition-transform">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                </a>
             </div>
         </div>
-    </main>
 
-    <script src="script.js"></script>
+        <footer
+            class="absolute bottom-10 left-0 w-full z-10 px-10 md:px-20 flex justify-between items-center text-white/70">
+            <p class="text-sm font-medium uppercase tracking-widest">Connect'In © 2026</p>
+            <div class="flex gap-6">
+                <a href="#" class="hover:text-white transition"><i class="fa-brands fa-github text-xl"></i></a>
+                <a href="#" class="hover:text-white transition"><i class="fa-brands fa-linkedin text-xl"></i></a>
+                <a href="#" class="hover:text-white transition"><i class="fa-brands fa-x-twitter text-xl"></i></a>
+            </div>
+        </footer>
+    </section>
+
 </body>
+
 </html>
