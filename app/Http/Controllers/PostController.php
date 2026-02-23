@@ -43,5 +43,49 @@ class PostController extends Controller
     return response()->json($post,200);
    }
 
+   public function update(Request $request, $id){
+   // 1. Récupérer le post
+   $post = Post::findOrFail($id);
+   // 2. Vérifier le propriétaire
+   if ($post->user_id !== auth()->id()){
+    return response()->json([
+        'message' => 'Vous n\'êtes pas autorisé à modifier ce post'
+    ],403);
+   }
+   // 3. Valider les données
+    $validated = $request->validate([
+        "content" => "required|string|max:1000",
+        "image_path" => "nullable|string|max:255"
+    ]);
+    // 4. Mettre à jour
+    $post->update($validated);
+     // 5. Charger les relations
+    $post->load(['user', 'comments.user']);
+    // 6. Retourner le post modifié
+    return response()->json([
+        'message' => 'Post modifié avec succès',
+        'post' => $post
+    ], 200);
+   }
 
+  public function destroy($id)
+{
+    // 1. Récupérer le post
+    $post = Post::findOrFail($id);
+
+    // 2. Vérifier le propriétaire
+    if ($post->user_id !== auth()->id()) {
+        return response()->json([
+            'message' => 'Vous n\'êtes pas autorisé à supprimer ce post'
+        ], 403);
+    }  // ← Fermez le if ici
+
+    // 3. Supprimer le post
+    $post->delete();
+
+    // 4. Retourner confirmation
+    return response()->json([
+        'message' => 'Post supprimé avec succès'
+    ], 200);
+}
 }
