@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
-    <title>Connect'In | Accueil</title>
+    <title>Landingpage</title>
 </head>
 
 <body class="antialiased font-['Questrial',sans-serif]">
@@ -32,37 +32,106 @@
                     bureau.
                 </p>
 
-                <a href="login.html"
+                <button id="openLogin"
                     class="group flex items-center gap-4 bg-[#E2F167] rounded-full pl-8 pr-2 py-2 hover:scale-105 transition-all duration-300 w-fit">
                     <span class="text-slate-900 font-bold uppercase tracking-tight">Connexion</span>
                     <div
                         class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-slate-900 group-hover:translate-x-1 transition-transform">
                         <i class="fa-solid fa-arrow-right"></i>
                     </div>
-                </a>
+                </button>
 
-                <a href="register.html"
+                <button id="openRegister"
                     class="group flex items-center gap-4 bg-white/10 backdrop-blur-sm hover:bg-white/20 rounded-full pl-8 pr-2 py-2 hover:scale-105 transition-all duration-300 w-fit">
                     <span class="text-white font-bold uppercase tracking-tight">S'inscrire</span>
                     <div
                         class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-slate-900 group-hover:translate-x-1 transition-transform">
                         <i class="fa-solid fa-user-plus"></i>
                     </div>
-                </a>
+                </button>
             </div>
         </div>
 
         <footer
             class="absolute bottom-10 left-0 w-full z-10 px-10 md:px-20 flex justify-between items-center text-white/70">
             <p class="text-sm font-medium uppercase tracking-widest">Connect'In © 2026</p>
-            <div class="flex gap-6">
-                <a href="#" class="hover:text-white transition"><i class="fa-brands fa-github text-xl"></i></a>
-                <a href="#" class="hover:text-white transition"><i class="fa-brands fa-linkedin text-xl"></i></a>
-                <a href="#" class="hover:text-white transition"><i class="fa-brands fa-x-twitter text-xl"></i></a>
-            </div>
         </footer>
     </section>
 
+    <div id="registerModal"
+        class="fixed inset-0 z-100 hidden items-center justify-center bg-black/60 backdrop-blur-md p-4">
+        <div class="bg-slate-900 border border-white/10 w-full max-w-md rounded-3xl shadow-2xl relative p-8">
+
+            <button id="closeRegister" class="absolute top-6 right-6 text-white/50 hover:text-white text-2xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h2 class="text-3xl text-center font-bold text-white mb-2">REJOIGNEZ-NOUS</h2>
+
+            <form class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-white uppercase tracking-widest mb-2">Nom complet</label>
+                    <input type="text" placeholder="John Doe"
+                        class="w-full bg-white/5 border border-white/10 text-white px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#E2F167] focus:border-transparent outline-none transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-white uppercase tracking-widest mb-2">Email
+                        Professionnel</label>
+                    <input type="email" placeholder="john@entreprise.com"
+                        class="w-full bg-white/5 border border-white/10 text-white px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#E2F167] focus:border-transparent outline-none transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-white uppercase tracking-widest mb-2">Mot de
+                        passe</label>
+                    <input type="password" placeholder="••••••••"
+                        class="w-full bg-white/5 border border-white/10 text-white px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#E2F167] focus:border-transparent outline-none transition">
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-[#E2F167] hover:bg-[#d4e24d] text-slate-900 font-bold py-4 rounded-xl shadow-lg transition duration-300 mt-4 uppercase tracking-tighter">
+                    Créer mon compte
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="loginModal"
+        class="fixed inset-0 z-100 hidden items-center justify-center bg-black/60 backdrop-blur-md p-4">
+        <div class="bg-slate-900 border border-white/10 w-full max-w-md rounded-3xl shadow-2xl relative p-8">
+
+            <button id="closeLogin" class="absolute top-6 right-6 text-white/50 hover:text-white text-2xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h2 class="text-3xl text-center font-bold text-white mb-2">BON RETOUR !</h2>
+
+            <form class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-white uppercase tracking-widest mb-2">Email</label>
+                    <input type="email" placeholder="votre@email.com"
+                        class="w-full bg-white/5 border border-white/10 text-white px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#E2F167] focus:border-transparent outline-none transition">
+                </div>
+
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <label class="text-xs font-bold text-white uppercase tracking-widest">Mot de passe</label>
+                    </div>
+                    <input type="password" placeholder="••••••••"
+                        class="w-full bg-white/5 border border-white/10 text-white px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#E2F167] focus:border-transparent outline-none transition">
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-[#E2F167] hover:bg-[#d4e24d] text-slate-900 font-bold py-4 rounded-xl shadow-lg transition duration-300 mt-4 uppercase tracking-tighter">
+                    Se connecter
+                </button>
+            </form>
+        </div>
+    </div>
+
 </body>
+
+<script src="script.js"></script>
 
 </html>
