@@ -69,4 +69,23 @@ public function update(Request $request, $id){
             'comment' => $comment
         ], 200);
 }
+
+public function destroy($id){
+    // 1. Récupérer le commentaire
+        $comment = Comment::findOrFail($id);
+        // 2. Vérifier le propriétaire
+        if ($comment->user_id !== auth()->id()) {
+            return response()->json([
+                'message' => 'Vous n\'êtes pas autorisé à supprimer ce commentaire'
+            ], 403);
+        }
+
+         // 3. Supprimer le post
+        $comment->delete();
+
+        // 4. Retourner confirmation
+        return response()->json([
+            'message' => 'Commentaire supprimé avec succès'
+        ], 200);
+}
 }
