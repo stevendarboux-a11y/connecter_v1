@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="src/css/output.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet" />
+    <title>Profil</title>
+</head>
+
+<body class="antialiased font-['Questrial',sans-serif] bg-white text-white min-h-screen">
+
+    <header class="sticky top-0 z-50 bg-[#0f172a]/80 backdrop-blur-md border-b border-white/10 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold tracking-tighter text-[#E2F167]">CONNECT'IN</a>
+            <div class="relative w-1/3">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-white/40"></i>
+                <input type="text" placeholder="Rechercher un post..."
+                    class="w-full bg-white/5 border border-white/10 rounded-full py-2 pl-12 pr-4 focus:outline-none focus:border-[#E2F167] transition">
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="#"
+                    class="w-10 h-10 rounded-full bg-[#E2F167] text-slate-900 flex items-center justify-center font-bold">
+                    JD</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto flex gap-8 p-8">
+
+        <aside class="w-64 flex flex-col gap-6 sticky top-28 h-fit">
+            <div class="bg-white/5 border border-white/10 rounded-3xl p-4 flex flex-col gap-1">
+                <a href="#"
+                    class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 font-medium"><i
+                        class="fa-solid fa-house w-6"></i> Accueil</a>
+                <a href="#"
+                    class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 transition font-medium"><i
+                        class="fa-solid fa-user w-6"></i> Profil</a>
+                <a href="#"
+                    class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 transition font-medium"><i
+                        class="fa-solid fa-bell w-6"></i> Notifications</a>
+                <a href="#"
+                    class="sidebar-item text-black  flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 transition font-medium"><i
+                        class="fa-solid fa-gear w-6"></i> Gérer mon compte</a>
+                <a href="#"
+                    class="mt-4 bg-black text-white text-center font-bold py-3 rounded-xl hover:scale-105 transition-all">Poster</a>
+            </div>
+
+            <div class="bg-white/5 border border-white/10 rounded-3xl p-4 flex flex-col gap-1">
+                <a href="#"
+                    class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 transition font-medium"><i
+                        class="fa-solid fa-users w-6"></i> Groupes</a>
+                <a href="#"
+                    class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 transition font-medium"><i
+                        class="fa-solid fa-circle-info w-6"></i> À propos</a>
+                <a href="#"
+                    class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 transition font-medium"><i
+                        class="fa-solid fa-envelope w-6"></i> Contact</a>
+                <a href="#"
+                    class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 transition font-medium"><i
+                        class="fa-solid fa-circle-question w-6"></i> Aide</a>
+                <a href="index.html"
+                    class="mt-4 text-black flex items-center justify-center gap-2 rounded-xl border hover:border-red-600  hover:text-red-600 py-3 font-bold transition">
+                    <i class="fa-solid fa-power-off"></i> Déconnexion
+                </a>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col gap-6 max-w-2xl">
+
+            <div class="bg-white border border-slate-200 rounded-4xl p-8">
+                <div class="flex gap-8">
+                    <img src="src/img/joe-shields-dLij9K4ObYY-unsplash.jpg"
+                        class="w-40 h-52 bg-slate-200 rounded-3xl border border-black shadow-inner flex items-center justify-center overflow-hidden object-cover">
+                    </img>
+
+                    <div class="flex-1 flex flex-col gap-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h2 class="text-3xl text-black">John Doe</h2>
+                                <p class="text-black bg-slate-100 w-fit px-3 py-1 rounded-lg mt-1">
+                                    Développeur Fullstack</p>
+                            </div>
+                            <a href="#" class="bg-black text-white px-6 py-2 rounded-full font-bold">Gérer
+                                le profil</a>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-100 p-4 rounded-2xl">
+                            <h3 class="text-xs font-bold text-black uppercase tracking-widest mb-1">Description</h3>
+                            <p class="text-slate-600">Passionné par le code et l'architecture système. Toujours
+                                prêt pour un nouveau challenge !</p>
+                        </div>
+
+                        <div class="flex gap-3">
+                            <a href="#"
+                                class="flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-xl text-sm text-black border border-slate-200 hover:bg-slate-200">
+                                <i class="fa-solid fa-link"></i> Site web
+                            </a>
+                            <a href="#"
+                                class="flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-xl text-sm text-black border border-slate-200 hover:bg-slate-200">
+                                <i class="fa-solid fa-location-dot"></i> Lille, France
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-12 mt-12 border-t border-slate-100 pt-6">
+                    <a href="#"
+                        class="text-lg text-slate-800 border-b-4 border-[#E2F167] pb-2 uppercase tracking-tight">Mes
+                        Posts</a>
+                    <a href="#"
+                        class="text-lg text-slate-400 hover:text-slate-600 pb-2 uppercase tracking-tight transition">Commentaires</a>
+                    <a href="#"
+                        class="text-lg text-slate-400 hover:text-slate-600 pb-2 uppercase tracking-tight transition">Likes</a>
+                </div>
+            </div>
+
+            <article class="bg-[#F5F5F5] border border-white/10 rounded-3xl p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 rounded-full bg-black shrink-0"></div>
+                        <div>
+                            <a href="#" class="text-black font-bold">John Doe <span class="text-black font-normal">•
+                                    Devops</span></a>
+                            <p class="text-black text-xs">Il y a 15 heures</p>
+                        </div>
+                    </div>
+                    <a href="#" class="text-black"><i class="fa-solid fa-ellipsis"></i></a>
+                </div>
+                <p class="text-black leading-relaxed mb-6">
+                    Petit rappel : maintenance serveurs prévue ce soir à 22h. Prévoyez vos commits avant !
+                </p>
+                <div class="flex gap-4 border-t border-white/10 pt-4">
+                    <a href="#" class="flex text-black items-center gap-2 text-sm">
+                        <i class="fa-regular fa-heart"></i> J'aime
+                    </a>
+                    <a href="#" class="flex items-center gap-2 text-sm text-black">
+                        <i class="fa-regular fa-comment"></i> Commenter
+                    </a>
+                </div>
+            </article>
+
+            <article class="bg-[#F5F5F5] border border-white/10 rounded-3xl p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex gap-4">
+                        <div class="w-12 h-12 rounded-full bg-black shrink-0"></div>
+                        <div>
+                            <a href="#" class="text-black font-bold">John Doe <span class="text-black font-normal">•
+                                    Devops</span></a>
+                            <p class="text-xs text-black">Il y a 15 heures</p>
+                        </div>
+                    </div>
+                    <a href="#" class="text-black"><i class="fa-solid fa-ellipsis"></i></a>
+                </div>
+                <p class="text-black leading-relaxed mb-6">
+                    Sauvegarde complète des environnements à 1h du matin. Pas de déploiement pendant la fenêtre.
+                </p>
+                <div class="flex gap-4 border-t border-white/10 pt-4">
+                    <a href="#" class="flex items-center gap-2 text-sm text-black">
+                        <i class="fa-solid fa-heart"></i> 12 J'aime
+                    </a>
+                    <a href="#" class="flex items-center gap-2 text-sm text-black">
+                        <i class="fa-regular fa-comment"></i> Commenter
+                    </a>
+                </div>
+            </article>
+
+        </main>
+    </div>
+    </div>
+
+
+</body>
+
+<script src="profil.js"></script>
+
+</html>
