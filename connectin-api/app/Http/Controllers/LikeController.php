@@ -4,45 +4,75 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-class LikeController
+class LikeController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+     public function store($id)
     {
-        //
-    }
+        // 1. Récupérer le post
+        $post = Post::findOrFail($id);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        // 2. Récupérer l'utilisateur connecté
+        $user = auth()->user();
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        // 3. Vérifier si l'utilisateur a déjà liké ce post
+        $existingLike = Like::where('user_id', $user->id)
+                            ->where('post_id', $post->id)
+                            ->first();
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+        if ($existingLike) {
+            return response()->json([
+                'message' => 'Vous avez déjà liké ce post'
+            ], 400);
+        }
 
-    /**
-     * Remove the specified resource from storage.
+         // 4. Créer le like
+        $like = Like::create([
+            'user_id' => $user->id,
+            'post_id' => $post->id,
+        ]);
+
+        // 5. Compter le nombre total de likes
+        $likesCount = $post->likes()->count();
+
+        // 6. Retourner la réponse
+        return response()->json([
+            'message' => 'Post liké avec succès',
+            'likes_count' => $likesCount
+        ], 201);
+    }
+     /**
+     * Retirer le like d'un post
+     * DELETE /api/posts/{id}/like
      */
-    public function destroy(string $id)
-    {
-        //
+    public function destroy($id)
+    {// 1. Récupérer le post
+        $post = Post::findOrFail($id);
+
+        // 2. Récupérer l'utilisateur connecté
+        $user = auth()->user();
+
+        // 3. Trouver le like de cet utilisateur sur ce post
+        $like = Like::where('user_id', $user->id)
+                    ->where('post_id', $post->id)
+                    ->first();
+
+        // 4. Si le like n'existe pas
+        if (!$like) {
+            return response()->json([
+                'message' => 'Vous n\'avez pas liké ce post'
+            ], 400);
+        }
+
+        // 5. Supprimer le like
+        $like->delete();
+
+        // 6. Compter le nombre total de likes restants
+        $likesCount = $post->likes()->count();
+
+        // 7. Retourner la réponse
+        return response()->json([
+            'message' => 'Like retiré avec succès',
+            'likes_count' => $likesCount
+        ], 200);
     }
 }
