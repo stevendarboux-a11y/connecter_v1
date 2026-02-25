@@ -61,7 +61,53 @@ async function fetchPosts() {
     }
     // Traiter la réponse et afficher les posts
     const posts = await response.json();
-    console.log(posts); // Affichez les posts dans la console pour le moment
+    console.log(posts);
+    const postsContainer = document.getElementById("postsContainer");
+    postsContainer.innerHTML = ""; // Vider le conteneur avant d'ajouter les nouveaux posts
+    posts.forEach((post) => {
+      const article = document.createElement("article");
+
+      article.className = "bg-[#F5F5F5] border border-white/10 rounded-3xl p-6";
+
+      article.innerHTML = `
+      <div class="flex justify-between items-start mb-4">
+        <div class="flex gap-4">
+          <div class="w-12 h-12 rounded-full bg-black shrink-0 flex items-center justify-center text-white font-bold">
+            ${post.user.first_name.charAt(0)}${post.user.last_name.charAt(0)}
+          </div>
+          <div>
+            <a href="#" class="text-black font-bold">
+              ${post.user.first_name} ${post.user.last_name}
+              <span class="text-black font-normal">• Utilisateur</span>
+            </a>
+            <p class="text-black text-xs">
+              ${new Date(post.created_at).toLocaleDateString("fr-FR")}
+            </p>
+          </div>
+        </div>
+        <a href="#" class="text-black">
+          <i class="fa-solid fa-ellipsis"></i>
+        </a>
+      </div>
+
+      <p class="text-black leading-relaxed mb-6">
+        ${post.content}
+      </p>
+
+      <div class="flex gap-4 border-t border-white/10 pt-4">
+        <button class="like-btn flex items-center gap-2 text-sm text-black" data-id="${post.id}">
+          <i class="fa-regular fa-heart"></i>
+          ${post.likes_count ?? 0} J'aime
+        </button>
+
+        <a href="#" class="flex items-center gap-2 text-sm text-black">
+          <i class="fa-regular fa-comment"></i>
+          ${post.comments_count ?? 0} Commentaires
+        </a>
+      </div>
+    `;
+      postsContainer.appendChild(article);
+    });
   } catch (error) {
     console.error("Erreur:", error);
     alert("Une erreur est survenue lors de la récupération des posts.");
