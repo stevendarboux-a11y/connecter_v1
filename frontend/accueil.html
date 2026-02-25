@@ -113,101 +113,13 @@
 
       <section class="flex-1 max-w-2xl">
         <h2 class="text-xl font-bold text-black mb-6 flex items-center gap-2">
-          <span class="w-2 h-2 bg-[#E2F167] rounded-full"></span> Posts récents
+          <span class="w-2 h-2 bg-[#E2F167] rounded-full"></span>
+          Posts récents
         </h2>
 
-        <div class="space-y-6">
-          <article class="bg-[#F5F5F5] border border-white/10 rounded-3xl p-6">
-            <div class="flex justify-between items-start mb-4">
-              <div class="flex gap-4">
-                <div class="w-12 h-12 rounded-full bg-black shrink-0"></div>
-                <div>
-                  <a href="#" class="text-black font-bold"
-                    >Kévin Bernard
-                    <span class="text-black font-normal">• Devops</span></a
-                  >
-                  <p class="text-black text-xs">Il y a 15 heures</p>
-                </div>
-              </div>
-              <a href="#" class="text-black"
-                ><i class="fa-solid fa-ellipsis"></i
-              ></a>
-            </div>
-            <p class="text-black leading-relaxed mb-6">
-              Petit rappel : maintenance serveurs prévue ce soir à 22h. Prévoyez
-              vos commits avant !
-            </p>
-            <div class="flex gap-4 border-t border-white/10 pt-4">
-              <a href="#" class="flex text-black items-center gap-2 text-sm">
-                <i class="fa-regular fa-heart"></i> J'aime
-              </a>
-              <a href="#" class="flex items-center gap-2 text-sm text-black">
-                <i class="fa-regular fa-comment"></i> Commenter
-              </a>
-            </div>
-          </article>
-
-          <article class="bg-[#F5F5F5] border border-white/10 rounded-3xl p-6">
-            <div class="flex justify-between items-start mb-4">
-              <div class="flex gap-4">
-                <div class="w-12 h-12 rounded-full bg-black shrink-0"></div>
-                <div>
-                  <a href="#" class="text-black font-bold"
-                    >Sarah Kim
-                    <span class="text-black font-normal"
-                      >• Dev Frontend</span
-                    ></a
-                  >
-                  <p class="text-xs text-black">Il y a 15 heures</p>
-                </div>
-              </div>
-              <a href="#" class="text-black"
-                ><i class="fa-solid fa-ellipsis"></i
-              ></a>
-            </div>
-            <p class="text-black leading-relaxed mb-6">
-              Sauvegarde complète des environnements à 1h du matin. Pas de
-              déploiement pendant la fenêtre.
-            </p>
-            <div class="flex gap-4 border-t border-white/10 pt-4">
-              <a href="#" class="flex items-center gap-2 text-sm text-black">
-                <i class="fa-solid fa-heart"></i> 12 J'aime
-              </a>
-              <a href="#" class="flex items-center gap-2 text-sm text-black">
-                <i class="fa-regular fa-comment"></i> Commenter
-              </a>
-            </div>
-          </article>
-
-          <article class="bg-[#F5F5F5] border border-white/10 rounded-3xl p-6">
-            <div class="flex justify-between items-start mb-4">
-              <div class="flex gap-4">
-                <div class="w-12 h-12 rounded-full bg-black shrink-0"></div>
-                <div>
-                  <a href="#" class="text-black font-bold"
-                    >Arthur Jean
-                    <span class="text-black font-normal">• Dev Backend</span></a
-                  >
-                  <p class="text-xs text-black">Il y a 15 heures</p>
-                </div>
-              </div>
-              <a href="#" class="text-black"
-                ><i class="fa-solid fa-ellipsis"></i
-              ></a>
-            </div>
-            <p class="text-black leading-relaxed mb-6">
-              Sauvegarde complète des environnements à 1h du matin. Pas de
-              déploiement pendant la fenêtre.
-            </p>
-            <div class="flex gap-4 border-t border-white/10 pt-4">
-              <a href="#" class="flex items-center gap-2 text-sm text-black">
-                <i class="fa-solid fa-heart"></i> 12 J'aime
-              </a>
-              <a href="#" class="flex items-center gap-2 text-sm text-black">
-                <i class="fa-regular fa-comment"></i> Commenter
-              </a>
-            </div>
-          </article>
+        <!-- Container dynamique pour les posts -->
+        <div id="postsContainer" class="space-y-6">
+          <!-- Les posts seront injectés ici par JS -->
         </div>
 
         <div class="flex justify-center gap-2 mt-12 mb-20">
