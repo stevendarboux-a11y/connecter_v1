@@ -1,4 +1,5 @@
 const token = localStorage.getItem("authToken");
+const postsContainer = document.getElementById("postsContainer");
 
 if (!token) {
   window.location.href = "index.html";
@@ -62,13 +63,13 @@ async function fetchPosts() {
     // Traiter la réponse et afficher les posts
     const posts = await response.json();
     console.log(posts);
-    const postsContainer = document.getElementById("postsContainer");
+    // const postsContainer = document.getElementById("postsContainer");
     postsContainer.innerHTML = ""; // Vider le conteneur avant d'ajouter les nouveaux posts
     posts.forEach((post) => {
       const article = document.createElement("article");
 
       article.className = "bg-[#F5F5F5] border border-white/10 rounded-3xl p-6";
-
+      // Reconstruire le contenu de chaque post en utilisant les données récupérées de l'API
       article.innerHTML = `
       <div class="flex justify-between items-start mb-4">
         <div class="flex gap-4">
@@ -115,3 +116,31 @@ async function fetchPosts() {
 }
 
 fetchPosts();
+
+postsContainer.addEventListener("click", async (e) => {
+  const button = e.target.closest(".like-btn");
+  if (!button) return;
+
+  const postId = button.dataset.id;
+
+  try {
+    const response = await fetch(
+      `http://localhost:8000/api/posts/${postId}/like`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Erreur lors du like");
+    }
+
+    await fetchPosts();
+  } catch (error) {
+    console.error("Erreur:", error);
+  }
+});
