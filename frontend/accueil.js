@@ -195,7 +195,7 @@ async function loadComments(postId) {
     section.innerHTML = "";
 
     const commentsContainer = document.createElement("div");
-    commentsContainer.className = "comments-list h-32 overflow-y-auto pr-2";
+    commentsContainer.className = "comments-list h-64 overflow-y-auto pr-2";
 
     comments.forEach((comment) => {
       const div = document.createElement("div");
