@@ -7,13 +7,10 @@ if (!token) {
 
 async function fetchUserProfile() {
   // Récupérer le profil de l'utilisateur connecté
-
   try {
     const response = await fetch("http://localhost:8000/api/user", {
-      // Remplacez par l'URL de votre API pour récupérer le profil utilisateur
-      method: "GET", // Méthode GET pour récupérer les données
+      method: "GET",
       headers: {
-        // Ajouter les en-têtes nécessaires, y compris le token d'authentification
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
@@ -22,15 +19,14 @@ async function fetchUserProfile() {
     if (!response.ok) {
       throw new Error("Erreur lors de la récupération du profil utilisateur");
     }
-    // Traiter la réponse et afficher les informations de l'utilisateur
+
     const user = await response.json();
     const userData = user.user;
 
-    // Afficher les initiales de l'utilisateur dans l'avatar
     const initials =
       userData.first_name.charAt(0).toUpperCase() +
       userData.last_name.charAt(0).toUpperCase();
-    // Mettre à jour le contenu de l'avatar avec les initiales
+
     const avatar = document.getElementById("userAvatar");
     avatar.textContent = initials;
   } catch (error) {
@@ -44,69 +40,82 @@ async function fetchUserProfile() {
 fetchUserProfile();
 
 async function fetchPosts() {
-  // Récupérer les posts de l'utilisateur connecté
-
   try {
     const response = await fetch("http://localhost:8000/api/posts", {
-      // Remplacez par l'URL de votre API pour récupérer les posts
-      method: "GET", // Méthode GET pour récupérer les données
+      method: "GET",
       headers: {
-        // Ajouter les en-têtes nécessaires, y compris le token d'authentification
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
     });
+
     console.log(response.status);
+
     if (!response.ok) {
       throw new Error("Erreur lors de la récupération des posts");
     }
-    // Traiter la réponse et afficher les posts
+
     const posts = await response.json();
     console.log(posts);
-    // const postsContainer = document.getElementById("postsContainer");
-    postsContainer.innerHTML = ""; // Vider le conteneur avant d'ajouter les nouveaux posts
+
+    postsContainer.innerHTML = "";
+
     posts.forEach((post) => {
       const article = document.createElement("article");
-
       article.className = "bg-[#F5F5F5] border border-white/10 rounded-3xl p-6";
-      // Reconstruire le contenu de chaque post en utilisant les données récupérées de l'API
+
       article.innerHTML = `
-      <div class="flex justify-between items-start mb-4">
-        <div class="flex gap-4">
-          <div class="w-12 h-12 rounded-full bg-black shrink-0 flex items-center justify-center text-white font-bold">
-            ${post.user.first_name.charAt(0)}${post.user.last_name.charAt(0)}
+        <div class="flex justify-between items-start mb-4">
+          <div class="flex gap-4">
+            <div class="w-12 h-12 rounded-full bg-black shrink-0 flex items-center justify-center text-white font-bold">
+              ${post.user.first_name.charAt(0)}${post.user.last_name.charAt(0)}
+            </div>
+            <div>
+              <p class="text-black font-bold">
+                ${post.user.first_name} ${post.user.last_name}
+                <span class="text-black font-normal">• Utilisateur</span>
+              </p>
+              <p class="text-black text-xs">
+                ${timeAgo(post.created_at)}
+              </p>
+            </div>
           </div>
-          <div>
-            <a href="#" class="text-black font-bold">
-              ${post.user.first_name} ${post.user.last_name}
-              <span class="text-black font-normal">• Utilisateur</span>
-            </a>
-            <p class="text-black text-xs">
-              ${new Date(post.created_at).toLocaleDateString("fr-FR")}
-            </p>
-          </div>
+          <i class="fa-solid fa-ellipsis text-black"></i>
         </div>
-        <a href="#" class="text-black">
-          <i class="fa-solid fa-ellipsis"></i>
-        </a>
-      </div>
 
-      <p class="text-black leading-relaxed mb-6">
-        ${post.content}
-      </p>
+        <p class="text-black leading-relaxed mb-6">
+          ${post.content}
+        </p>
 
-      <div class="flex gap-4 border-t border-white/10 pt-4">
-        <button class="like-btn flex items-center gap-2 text-sm text-black" data-id="${post.id}">
-          <i class="fa-regular fa-heart"></i>
-          ${post.likes_count ?? 0} J'aime
-        </button>
+        <div class="flex gap-6 border-t border-white/10 pt-4">
+          <button 
+            class="like-btn flex items-center gap-2 text-sm text-black"
+            data-id="${post.id}"
+            data-liked="${post.liked_by_user}"
+          >
+            <i class="${
+              post.liked_by_user ? "fa-solid" : "fa-regular"
+            } fa-heart"></i>
+            ${post.likes_count ?? 0} J'aime
+          </button>
 
-        <a href="#" class="flex items-center gap-2 text-sm text-black">
-          <i class="fa-regular fa-comment"></i>
-          ${post.comments_count ?? 0} Commentaires
-        </a>
-      </div>
-    `;
+          <button 
+            class="comment-toggle flex items-center gap-2 text-sm text-black"
+            data-id="${post.id}"
+            data-count="${post.comments_count ?? 0}"
+            id="comment-count-${post.id}"
+          >
+            <i class="fa-regular fa-comment"></i>
+            ${post.comments_count ?? 0} Commentaires
+          </button>
+        </div>
+
+        <div 
+          class="comments-section hidden mt-4 border-t pt-4"
+          id="comments-${post.id}"
+        ></div>
+      `;
+
       postsContainer.appendChild(article);
     });
   } catch (error) {
@@ -118,29 +127,190 @@ async function fetchPosts() {
 fetchPosts();
 
 postsContainer.addEventListener("click", async (e) => {
-  const button = e.target.closest(".like-btn");
-  if (!button) return;
+  console.log("CLICK", e.target);
 
-  const postId = button.dataset.id;
+  const likeBtn = e.target.closest(".like-btn");
+  if (likeBtn) {
+    const postId = likeBtn.dataset.id;
+    const liked = likeBtn.dataset.liked === "true";
 
-  try {
-    const response = await fetch(
-      `http://localhost:8000/api/posts/${postId}/like`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+    try {
+      const response = await fetch(
+        `http://localhost:8000/api/posts/${postId}/like`,
+        {
+          method: liked ? "DELETE" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
         },
-      },
-    );
+      );
 
-    if (!response.ok) {
-      throw new Error("Erreur lors du like");
+      if (!response.ok) {
+        throw new Error("Erreur lors du like");
+      }
+
+      await fetchPosts();
+    } catch (error) {
+      console.error("Erreur:", error);
     }
 
-    await fetchPosts();
-  } catch (error) {
-    console.error("Erreur:", error);
+    return;
+  }
+
+  const commentBtn = e.target.closest(".comment-toggle");
+  if (commentBtn) {
+    const postId = commentBtn.dataset.id;
+    const section = document.getElementById(`comments-${postId}`);
+
+    section.classList.toggle("hidden");
+
+    if (!section.dataset.loaded) {
+      await loadComments(postId);
+      section.dataset.loaded = "true";
+    }
+
+    return;
   }
 });
+
+async function loadComments(postId) {
+  try {
+    const response = await fetch(`http://localhost:8000/api/posts/${postId}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Erreur lors de la récupération des commentaires");
+    }
+
+    const post = await response.json();
+    const comments = post.comments || [];
+
+    const section = document.getElementById(`comments-${postId}`);
+    section.innerHTML = "";
+
+    const commentsContainer = document.createElement("div");
+    commentsContainer.className = "comments-list h-32 overflow-y-auto pr-2";
+
+    comments.forEach((comment) => {
+      const div = document.createElement("div");
+      div.className = "flex items-start gap-4 mb-4";
+
+      div.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-black shrink-0 flex items-center justify-center text-white font-bold">
+          ${comment.user.first_name.charAt(0)}${comment.user.last_name.charAt(0)}
+        </div>
+        <div>
+          <p class="text-black font-bold">
+            ${comment.user.first_name} ${comment.user.last_name}
+          </p>
+          <p class="text-black text-xs">
+            ${timeAgo(comment.created_at)}
+          </p>
+          <p class="text-black mt-1">
+            ${comment.content}
+          </p>
+        </div>
+      `;
+
+      commentsContainer.appendChild(div);
+    });
+
+    section.appendChild(commentsContainer);
+
+    const formDiv = document.createElement("div");
+    formDiv.className = "flex gap-2 mt-4";
+
+    formDiv.innerHTML = `
+      <textarea 
+        class="flex-1 border rounded-xl px-4 py-2 text-sm resize-none bg-white/80 text-black focus:outline-none focus:ring-0 focus:border-gray-300"
+        rows="1"
+        placeholder="Ajouter un commentaire..."
+      ></textarea>
+
+      <button class="bg-black text-white px-4 rounded-xl text-sm">
+        Ajouter
+      </button>
+    `;
+
+    section.appendChild(formDiv);
+
+    const textarea = formDiv.querySelector("textarea");
+    const button = formDiv.querySelector("button");
+
+    button.addEventListener("click", async () => {
+      const content = textarea.value.trim();
+      if (!content) return;
+
+      try {
+        const response = await fetch(
+          `http://localhost:8000/api/posts/${postId}/comments`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ content }),
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error("Erreur lors de l'ajout du commentaire");
+        }
+
+        const data = await response.json();
+        const newComment = data.comment;
+
+        const div = document.createElement("div");
+        div.className = "flex items-start gap-4 mb-4";
+
+        div.innerHTML = `
+          <div class="w-10 h-10 rounded-full bg-black shrink-0 flex items-center justify-center text-white font-bold">
+            ${newComment.user.first_name.charAt(0)}${newComment.user.last_name.charAt(0)}
+          </div>
+          <div>
+            <p class="text-black font-bold">
+              ${newComment.user.first_name} ${newComment.user.last_name}
+            </p>
+            <p class="text-black text-xs">
+              ${timeAgo(newComment.created_at)}
+            </p>
+            <p class="text-black mt-1">
+              ${newComment.content}
+            </p>
+          </div>
+        `;
+
+        commentsContainer.appendChild(div);
+
+        const counterBtn = document.getElementById(`comment-count-${postId}`);
+
+        if (counterBtn) {
+          const currentText = counterBtn.textContent;
+          const match = currentText.match(/\d+/);
+
+          if (match) {
+            const newCount = parseInt(match[0]) + 1;
+            counterBtn.innerHTML = `
+              <i class="fa-regular fa-comment"></i>
+              ${newCount} Commentaires
+            `;
+          }
+        }
+
+        textarea.value = "";
+      } catch (error) {
+        console.error("Erreur:", error);
+      }
+    });
+  } catch (error) {
+    console.error("Erreur:", error);
+    alert("Une erreur est survenue lors de la récupération des commentaires.");
+  }
+}
