@@ -14,7 +14,7 @@
 
 <body class="antialiased font-['Questrial',sans-serif] bg-white text-white min-h-screen">
 
-    <header class="sticky top-0 z-50 bg-[#0f172a]/90 backdrop-blur-md border-b border-white/10 px-4 py-4">
+    <header class="sticky top-0 z-50 bg-[#0f172a]/90 backdrop-blur-md border-b border-white/10 px-6 py-4">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
             <div class="flex items-center gap-4">
                 <button id="menu-btn" class="text-[#E2F167] text-2xl lg:hidden focus:outline-none">
@@ -132,7 +132,7 @@
                             </a>
                         </div>
 
-                        <a href="#" class="bg-black text-white px-6 py-2 rounded-full font-bold w-full md:w-auto">Gérer
+                        <a href="#" class="bg-black text-white px-6 py-2 text-center rounded-full font-bold w-full md:w-auto">Gérer
                             le profil</a>
                     </div>
                 </div>
@@ -176,44 +176,6 @@
         </main>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Menu Burger & Sidebar
-            const menuBtn = document.getElementById('menu-btn');
-            const closeBtn = document.getElementById('close-btn');
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('overlay');
-
-            // Recherche Mobile
-            const searchTrigger = document.getElementById('search-trigger');
-            const mobileSearchBar = document.getElementById('mobile-search-bar');
-
-            function toggleMenu() {
-                sidebar.classList.toggle('-translate-x-full');
-                overlay.classList.toggle('hidden');
-
-                if (!sidebar.classList.contains('-translate-x-full')) {
-                    document.body.style.overflow = 'hidden';
-                } else {
-                    document.body.style.overflow = 'auto';
-                }
-            }
-
-            function toggleSearch() {
-                mobileSearchBar.classList.toggle('hidden');
-                if (!mobileSearchBar.classList.contains('hidden')) {
-                    mobileSearchBar.querySelector('input').focus();
-                }
-            }
-
-            menuBtn.addEventListener('click', toggleMenu);
-            closeBtn.addEventListener('click', toggleMenu);
-            overlay.addEventListener('click', toggleMenu);
-
-            // Au clic sur la loupe mobile
-            searchTrigger.addEventListener('click', toggleSearch);
-        });
-    </script>
 </body>
 
 </html>
