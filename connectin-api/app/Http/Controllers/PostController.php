@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-
+use App\Models\Post;
 use Illuminate\Http\Request;
 
 class PostController extends Controller
@@ -42,12 +42,21 @@ class PostController extends Controller
      */
     public function index()
     {
-        $posts = Post::with(['user', 'comments.user'])
-            ->withCount(['likes', 'comments'])
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $userId = auth()->id();
 
-        return response()->json($posts, 200);
+    $posts = Post::with(['user', 'comments.user'])
+        ->withCount(['likes', 'comments'])
+        ->orderBy('created_at', 'desc')
+        ->get()
+        ->map(function ($post) use ($userId) {
+            $post->liked_by_user = $post->likes()
+                ->where('user_id', $userId)
+                ->exists();
+
+            return $post;
+        });
+
+    return response()->json($posts, 200);
     }
 
     /**
