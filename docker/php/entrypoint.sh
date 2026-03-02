@@ -15,6 +15,9 @@
   fi
   # Si le dossier vendor/ n'existe pas (premier démarrage ou clone frais), on lance composer install.
 
+  # Génère une APP_KEY si elle est vide (cas d'un clone frais avec .env.docker)
+  php artisan key:generate --force
+
   php artisan migrate --force
 
   exec php-fpm
