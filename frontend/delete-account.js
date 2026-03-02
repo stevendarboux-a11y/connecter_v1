@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- GESTION DE LA NAVIGATION (SIDEBAR) ---
+    // --- GESTION DE LA NAVIGATION (SIDEBAR) ---
     const menuBtn = document.getElementById('menu-btn');
     const closeBtn = document.getElementById('close-btn');
     const sidebar = document.getElementById('sidebar');
