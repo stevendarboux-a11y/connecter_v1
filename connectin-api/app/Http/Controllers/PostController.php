@@ -131,4 +131,25 @@ class PostController extends Controller
             'message' => 'Post supprimé avec succès'
         ], 200);
     }
+
+    public function myPosts(Request $request)
+{
+    $userId = auth()->id();
+
+    $posts = Post::with(['user', 'comments.user'])
+        ->withCount(['likes', 'comments'])
+        ->where('user_id', $userId)
+        ->orderBy('created_at', 'desc')
+        ->get()
+        ->map(function ($post) use ($userId) {
+
+            $post->liked_by_user = $post->likes()
+                ->where('user_id', $userId)
+                ->exists();
+
+            return $post;
+        });
+
+    return response()->json($posts, 200);
+}
 }

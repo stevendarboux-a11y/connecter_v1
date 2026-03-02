@@ -32,6 +32,7 @@ Route::middleware('auth:sanctum')->group(function () {
  
     // Posts
     Route::get('/posts', [PostController::class, 'index']);
+    Route::get('/user/posts', [PostController::class, 'myPosts']);
     Route::post('/posts', [PostController::class, 'store']);
     Route::get('/posts/{id}', [PostController::class, 'show']);
     Route::put('/posts/{id}', [PostController::class, 'update']);
