@@ -2,7 +2,17 @@
  * delete-account.js
  */
 document.addEventListener('DOMContentLoaded', () => {
-    
+
+    // --- GESTION DE LA RECHERCHE MOBILE ---
+    const searchTrigger = document.getElementById('search-trigger');
+    const mobileSearchBar = document.getElementById('mobile-search-bar');
+
+    if (searchTrigger && mobileSearchBar) {
+        searchTrigger.addEventListener('click', () => {
+            mobileSearchBar.classList.toggle('hidden');
+        });
+    }
+
     // --- GESTION DE LA NAVIGATION (SIDEBAR) ---
     const menuBtn = document.getElementById('menu-btn');
     const closeBtn = document.getElementById('close-btn');
