@@ -41,6 +41,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Likes
     Route::post('/posts/{id}/like', [LikeController::class, 'store']);
     Route::delete('/posts/{id}/like', [LikeController::class, 'destroy']);
+    Route::get('/user/likes', [LikeController::class, 'myLikes']);
  
     // Comments
     Route::get('/posts/{id}/comments', [CommentController::class, 'index']);
