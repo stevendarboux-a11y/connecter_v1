@@ -314,3 +314,10 @@ async function loadComments(postId) {
     alert("Une erreur est survenue lors de la récupération des commentaires.");
   }
 }
+
+const postBtn = document.getElementById("post-btn");
+
+postBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  openPostModal();
+});
