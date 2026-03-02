@@ -90,4 +90,16 @@ public function destroy($id){
             'message' => 'Commentaire supprimé avec succès'
         ], 200);
 }
+
+public function myComments(Request $request)
+{
+    $user = $request->user();
+
+    $comments = $user->comments()
+        ->with(['post', 'post.user'])
+        ->latest()
+        ->get();
+
+    return response()->json($comments);
+}
 }

@@ -44,6 +44,7 @@ Route::middleware('auth:sanctum')->group(function () {
  
     // Comments
     Route::get('/posts/{id}/comments', [CommentController::class, 'index']);
+    Route::get('/user/comments', [CommentController::class, 'myComments']);
     Route::post('/posts/{id}/comments', [CommentController::class, 'store']);
     Route::put('/comments/{id}', [CommentController::class, 'update']);
     Route::delete('/comments/{id}', [CommentController::class, 'destroy']);
