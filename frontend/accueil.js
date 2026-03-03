@@ -17,7 +17,7 @@ if (!token) {
 async function fetchUserProfile() {
   // Récupérer le profil de l'utilisateur connecté
   try {
-    const response = await fetch("http://localhost:8000/api/user", {
+    const response = await fetch("http://localhost/api/user", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -49,7 +49,7 @@ async function fetchUserProfile() {
 
 async function fetchPosts() {
   try {
-    const response = await fetch("http://localhost:8000/api/posts", {
+    const response = await fetch("http://localhost/api/posts", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -234,7 +234,7 @@ postsContainer.addEventListener("click", async (e) => {
 
     try {
       const response = await fetch(
-        `http://localhost:8000/api/posts/${postId}/like`,
+        `http://localhost/api/posts/${postId}/like`,
         {
           method: liked ? "DELETE" : "POST",
           headers: {
@@ -274,7 +274,7 @@ postsContainer.addEventListener("click", async (e) => {
 
 async function loadComments(postId) {
   try {
-    const response = await fetch(`http://localhost:8000/api/posts/${postId}`, {
+    const response = await fetch(`http://localhost/api/posts/${postId}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -347,7 +347,7 @@ async function loadComments(postId) {
 
       try {
         const response = await fetch(
-          `http://localhost:8000/api/posts/${postId}/comments`,
+          `http://localhost/api/posts/${postId}/comments`,
           {
             method: "POST",
             headers: {
