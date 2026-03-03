@@ -335,6 +335,33 @@ if (postsContainer) {
       return;
     }
 
+    // ================= UNLIKE FROM MY LIKES =================
+    const unlikeBtn = e.target.closest(".unlike-btn");
+
+    if (unlikeBtn) {
+      const postId = unlikeBtn.dataset.id;
+
+      try {
+        const response = await fetch(
+          `http://localhost:8000/api/posts/${postId}/like`,
+          {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        if (!response.ok) throw new Error();
+
+        await fetchMyLikes(); // Recharge la liste
+      } catch (error) {
+        console.error("Erreur suppression like:", error);
+      }
+
+      return;
+    }
+
     const likeBtn = e.target.closest(".like-btn");
 
     if (likeBtn) {
@@ -438,14 +465,14 @@ async function loadComments(postId) {
           <button class="comment-menu-btn text-black px-2" data-id="${comment.id}">
             <i class="fa-solid fa-ellipsis"></i>
           </button>
-              
+
           <div class="comment-menu hidden absolute right-0 mt-2 w-36 bg-white rounded-xl shadow-lg border border-slate-200 z-20"
                id="comment-menu-${comment.id}">
             <button class="edit-comment block w-full text-left px-4 py-2 hover:bg-slate-100 text-sm text-black"
                     data-id="${comment.id}">
               Modifier
             </button>
-              
+
             <button class="delete-comment block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 text-sm"
                     data-id="${comment.id}">
               Supprimer
@@ -515,7 +542,7 @@ async function fetchMyComments() {
         </div>
 
         <!-- TON COMMENTAIRE -->
-        <div class="mt-4 border-l-4 border-[#E2F167] pl-4 bg-white/50 rounded-lg p-3 relative">
+        <div class="comment-item mt-4 border-l-4 border-[#E2F167] pl-4 bg-white/50 rounded-lg p-3 relative" data-id="${comment.id}">
   
         <div class="flex justify-between items-start">
           <p class="text-xs text-slate-500 mb-1">
@@ -636,9 +663,14 @@ async function fetchMyLikes() {
           ${post.content}
         </p>
 
-        <div class="flex items-center gap-2 text-sm text-black">
-          <i class="fa-solid fa-heart text-red-500"></i>
-          Post que tu as liké
+        <div class="flex items-center gap-2 text-sm">
+          <button 
+            class="unlike-btn flex items-center gap-2 text-red-500 hover:text-red-600"
+            data-id="${post.id}"
+          >
+          <i class="fa-solid fa-heart"></i>
+            Retirer le like
+          </button>
         </div>
       `;
 
