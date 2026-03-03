@@ -10,19 +10,22 @@ class UserController extends Controller
      * Display the specified resource.
      */
     public function show(Request $request)
-    {
-        $user = $request->user();
+{
+    $user = $request->user();
 
-        return response()->json([
-            'user' => [
-                'id' => $user->id,
-                'username' => $user->username,
-                'email' => $user->email,
-                'first_name' => $user->first_name,
-                'last_name' => $user->last_name,
-            ]
-        ]);
-    }
+    return response()->json([
+        'user' => [
+            'id' => $user->id,
+            'username' => $user->username,
+            'email' => $user->email,
+            'first_name' => $user->first_name,
+            'last_name' => $user->last_name,
+            'bio' => $user->bio,
+            'location' => $user->location,
+            'website' => $user->website,
+        ]
+    ]);
+}
 
     /**
      * Update the specified resource in storage.
@@ -38,6 +41,9 @@ class UserController extends Controller
             'password' => 'sometimes|required|string|min:8|confirmed',
             'first_name' => 'sometimes|required|string',
             'last_name' => 'sometimes|required|string',
+            'bio'        => 'sometimes|nullable|string',
+            'location'   => 'sometimes|nullable|string',
+            'website'    => 'sometimes|nullable|string',
         ]);
 
         // Mise à jour de l'utilisateur
@@ -51,6 +57,9 @@ class UserController extends Controller
                 'email' => $user->email,
                 'first_name' => $user->first_name,
                 'last_name' => $user->last_name,
+                'bio' => $user->bio,
+                'location' => $user->location,
+                'website' => $user->website,
             ]
         ]);
     }

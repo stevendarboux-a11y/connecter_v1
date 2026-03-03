@@ -77,4 +77,23 @@ class LikeController extends Controller
             'likes_count' => $likesCount
         ], 200);
     }
+
+    public function myLikes(Request $request)
+{
+    $userId = $request->user()->id;
+
+    $posts = \App\Models\Post::with(['user'])
+        ->withCount(['likes', 'comments'])
+        ->whereHas('likes', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
+        })
+        ->latest()
+        ->get()
+        ->map(function ($post) {
+            $post->liked_by_user = true;
+            return $post;
+        });
+
+    return response()->json($posts);
+}
 }
