@@ -1,3 +1,5 @@
+const API_BASE = "/api";
+
 // MENU BURGER LOGIC
 const burgerBtn = document.getElementById("burger-menu");
 const closeBtn = document.getElementById("close-menu");
@@ -47,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const website = document.getElementById("website").value.trim();
 
     try {
-      const response = await fetch("http://localhost:8000/api/user", {
+      const response = await fetch(`${API_BASE}/user`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -76,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadUserData() {
   try {
-    const response = await fetch("http://localhost:8000/api/user", {
+    const response = await fetch(`${API_BASE}/user`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

@@ -1,3 +1,4 @@
+const API_BASE = "/api";
 let editingType = null; // "post" ou "comment"
 let editingId = null;
 
@@ -26,7 +27,7 @@ if (!postsContainer) {
 // ===============================
 async function fetchUserProfile() {
   try {
-    const response = await fetch("http://localhost:8000/api/user", {
+    const response = await fetch(`${API_BASE}/user`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -73,7 +74,7 @@ fetchUserProfile();
 // ===============================
 async function fetchMyPosts() {
   try {
-    const response = await fetch("http://localhost:8000/api/user/posts", {
+    const response = await fetch(`${API_BASE}/user/posts`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -228,15 +229,12 @@ if (postsContainer) {
       if (!confirm("Supprimer ce post ?")) return;
 
       try {
-        const response = await fetch(
-          `http://localhost:8000/api/posts/${postId}`,
-          {
-            method: "DELETE",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+        const response = await fetch(`${API_BASE}/posts/${postId}`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
           },
-        );
+        });
 
         if (!response.ok) throw new Error();
 
@@ -285,15 +283,12 @@ if (postsContainer) {
       if (!confirm("Supprimer ce commentaire ?")) return;
 
       try {
-        const response = await fetch(
-          `http://localhost:8000/api/comments/${commentId}`,
-          {
-            method: "DELETE",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+        const response = await fetch(`${API_BASE}/comments/${commentId}`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
           },
-        );
+        });
 
         if (!response.ok) throw new Error();
 
@@ -342,15 +337,12 @@ if (postsContainer) {
       const postId = unlikeBtn.dataset.id;
 
       try {
-        const response = await fetch(
-          `http://localhost:8000/api/posts/${postId}/like`,
-          {
-            method: "DELETE",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+        const response = await fetch(`${API_BASE}/posts/${postId}/like`, {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
           },
-        );
+        });
 
         if (!response.ok) throw new Error();
 
@@ -369,16 +361,13 @@ if (postsContainer) {
       const liked = likeBtn.dataset.liked === "true";
 
       try {
-        const response = await fetch(
-          `http://localhost:8000/api/posts/${postId}/like`,
-          {
-            method: liked ? "DELETE" : "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
+        const response = await fetch(`${API_BASE}/posts/${postId}/like`, {
+          method: liked ? "DELETE" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
-        );
+        });
 
         if (!response.ok) throw new Error();
 
@@ -415,7 +404,7 @@ if (postsContainer) {
 // ===============================
 async function loadComments(postId) {
   try {
-    const response = await fetch(`http://localhost:8000/api/posts/${postId}`, {
+    const response = await fetch(`${API_BASE}/posts/${postId}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -501,7 +490,7 @@ async function loadComments(postId) {
 
 async function fetchMyComments() {
   try {
-    const response = await fetch("http://localhost:8000/api/user/comments", {
+    const response = await fetch(`${API_BASE}/user/comments`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -626,7 +615,7 @@ function activateTab(activeTab) {
 
 async function fetchMyLikes() {
   try {
-    const response = await fetch("http://localhost:8000/api/user/likes", {
+    const response = await fetch(`${API_BASE}/user/likes`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -717,11 +706,11 @@ saveEditBtn.addEventListener("click", async () => {
     let method = "PUT";
 
     if (editingType === "post") {
-      url = `http://localhost:8000/api/posts/${editingId}`;
+      url = `${API_BASE}/posts/${editingId}`;
     }
 
     if (editingType === "comment") {
-      url = `http://localhost:8000/api/comments/${editingId}`;
+      url = `${API_BASE}/comments/${editingId}`;
     }
 
     const response = await fetch(url, {

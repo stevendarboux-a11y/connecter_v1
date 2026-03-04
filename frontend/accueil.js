@@ -183,15 +183,12 @@ postsContainer.addEventListener("click", async (e) => {
     if (!confirm("Supprimer ce post ?")) return;
 
     try {
-      const response = await fetch(
-        `http://localhost:8000/api/posts/${postId}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+      const response = await fetch(`/api/posts/${postId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
         },
-      );
+      });
 
       if (!response.ok) throw new Error();
 
@@ -436,17 +433,14 @@ saveEditBtn.addEventListener("click", async () => {
   if (!newContent) return;
 
   try {
-    const response = await fetch(
-      `http://localhost:8000/api/posts/${editingId}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ content: newContent }),
+    const response = await fetch(`/api/posts/${editingId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
-    );
+      body: JSON.stringify({ content: newContent }),
+    });
 
     if (!response.ok) throw new Error();
 
