@@ -93,9 +93,8 @@ async function fetchPosts() {
             data-id="${post.id}"
             data-liked="${post.liked_by_user}"
           >
-            <i class="${
-              post.liked_by_user ? "fa-solid" : "fa-regular"
-            } fa-heart"></i>
+            <i class="${post.liked_by_user ? "fa-solid" : "fa-regular"
+        } fa-heart"></i>
             ${post.likes_count ?? 0} J'aime
           </button>
 
@@ -314,6 +313,43 @@ async function loadComments(postId) {
     alert("Une erreur est survenue lors de la récupération des commentaires.");
   }
 }
+const menuBtn = document.getElementById('menu-btn');
+const closeBtn = document.getElementById('close-btn');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const searchTrigger = document.getElementById('search-trigger');
+const mobileSearch = document.getElementById('mobile-search-bar');
+const sidebarLinks = document.querySelectorAll('.sidebar-item'); // On récupère tous les liens
+
+// Ouvrir le menu
+menuBtn.addEventListener('click', () => {
+  sidebar.classList.remove('-translate-x-full');
+  overlay.classList.remove('hidden');
+  document.body.style.overflow = 'hidden'; // Empêche le scroll du fond
+});
+
+// Fonction pour fermer le menu
+const closeMenu = () => {
+  sidebar.classList.add('-translate-x-full');
+  overlay.classList.add('hidden');
+  document.body.style.overflow = 'auto'; // Réactive le scroll
+};
+
+closeBtn.addEventListener('click', closeMenu);
+overlay.addEventListener('click', closeMenu);
+
+// Fermer le menu automatiquement quand on clique sur un lien (très important sur mobile)
+sidebarLinks.forEach(link => {
+  link.addEventListener('click', closeMenu);
+});
+
+// Afficher/Cacher la barre de recherche mobile
+searchTrigger.addEventListener('click', () => {
+  mobileSearch.classList.toggle('hidden');
+  if (!mobileSearch.classList.contains('hidden')) {
+    mobileSearch.querySelector('input').focus(); // Met le focus sur l'input direct
+  }
+});
 
 const postBtn = document.getElementById("post-btn");
 
