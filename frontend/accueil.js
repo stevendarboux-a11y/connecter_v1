@@ -1,6 +1,15 @@
 const token = localStorage.getItem("authToken");
 const postsContainer = document.getElementById("postsContainer");
 
+let editingType = null;
+let editingId = null;
+
+const editModal = document.getElementById("editModal");
+const editInput = document.getElementById("editContentInput");
+const editTitle = document.getElementById("editModalTitle");
+const saveEditBtn = document.getElementById("saveEditBtn");
+const cancelEditBtn = document.getElementById("cancelEditBtn");
+
 if (!token) {
   window.location.href = "index.html";
 }
@@ -22,6 +31,7 @@ async function fetchUserProfile() {
 
     const user = await response.json();
     const userData = user.user;
+    window.currentUserId = userData.id;
 
     const initials =
       userData.first_name.charAt(0).toUpperCase() +
@@ -36,8 +46,6 @@ async function fetchUserProfile() {
     );
   }
 }
-
-fetchUserProfile();
 
 async function fetchPosts() {
   try {
@@ -80,10 +88,33 @@ async function fetchPosts() {
               </p>
             </div>
           </div>
-          <i class="fa-solid fa-ellipsis text-black"></i>
+          <div class="relative">
+  ${
+    post.user.id === window.currentUserId
+      ? `
+  <button class="post-menu-btn text-black px-2" data-id="${post.id}">
+    <i class="fa-solid fa-ellipsis"></i>
+  </button>
+
+  <div class="post-menu hidden absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-lg border border-slate-200 z-20"
+       id="menu-${post.id}">
+    <button class="edit-post block w-full text-left px-4 py-2 hover:bg-slate-100 text-sm text-black"
+            data-id="${post.id}">
+      Modifier
+    </button>
+
+    <button class="delete-post block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 text-sm"
+            data-id="${post.id}">
+      Supprimer
+    </button>
+  </div>
+  `
+      : ""
+  }
+</div>
         </div>
 
-        <p class="text-black leading-relaxed mb-6">
+        <p class="post-content text-black leading-relaxed mb-6">
           ${post.content}
         </p>
 
@@ -123,10 +154,74 @@ async function fetchPosts() {
   }
 }
 
-fetchPosts();
+(async () => {
+  await fetchUserProfile();
+  await fetchPosts();
+})();
 
 postsContainer.addEventListener("click", async (e) => {
-  console.log("CLICK", e.target);
+  const menuBtn = e.target.closest(".post-menu-btn");
+
+  if (menuBtn) {
+    const postId = menuBtn.dataset.id;
+    const menu = document.getElementById(`menu-${postId}`);
+
+    document.querySelectorAll(".post-menu").forEach((m) => {
+      if (m !== menu) m.classList.add("hidden");
+    });
+
+    menu.classList.toggle("hidden");
+    return;
+  }
+
+  const deletePostBtn = e.target.closest(".delete-post");
+
+  if (deletePostBtn) {
+    const postId = deletePostBtn.dataset.id;
+
+    if (!confirm("Supprimer ce post ?")) return;
+
+    try {
+      const response = await fetch(`/api/posts/${postId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) throw new Error();
+
+      await fetchPosts();
+    } catch (error) {
+      console.error("Erreur suppression:", error);
+    }
+
+    return;
+  }
+
+  const editPostBtn = e.target.closest(".edit-post");
+
+  if (editPostBtn) {
+    const postId = editPostBtn.dataset.id;
+
+    const article = editPostBtn.closest("article");
+    const contentElement = article.querySelector(".post-content");
+
+    const currentContent = contentElement.textContent.trim();
+
+    editingType = "post";
+    editingId = postId;
+
+    editTitle.textContent = "Modifier le post";
+    editInput.value = currentContent;
+
+    editModal.classList.remove("hidden");
+    editModal.classList.add("flex");
+
+    console.log("CLICK EDIT POST");
+
+    return;
+  }
 
   const likeBtn = e.target.closest(".like-btn");
   if (likeBtn) {
@@ -356,4 +451,54 @@ const postBtn = document.getElementById("post-btn");
 postBtn.addEventListener("click", (e) => {
   e.preventDefault();
   openPostModal();
+});
+
+function closeEditModal() {
+  editModal.classList.add("hidden");
+  editModal.classList.remove("flex");
+  editingId = null;
+  editingType = null;
+}
+
+cancelEditBtn.addEventListener("click", () => {
+  closeEditModal();
+});
+
+saveEditBtn.addEventListener("click", async () => {
+  const newContent = editInput.value.trim();
+  if (!newContent) return;
+
+  try {
+    const response = await fetch(`/api/posts/${editingId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ content: newContent }),
+    });
+
+    if (!response.ok) throw new Error();
+
+    closeEditModal();
+    await fetchPosts(); // recharge les posts
+  } catch (error) {
+    console.error("Erreur modification :", error);
+  }
+});
+
+editModal.addEventListener("click", (e) => {
+  if (e.target === editModal) {
+    closeEditModal();
+  }
+});
+
+document.addEventListener("click", (e) => {
+  // Si on clique PAS sur le bouton 3 points
+  // et PAS dans le menu
+  if (!e.target.closest(".post-menu-btn") && !e.target.closest(".post-menu")) {
+    document.querySelectorAll(".post-menu").forEach((menu) => {
+      menu.classList.add("hidden");
+    });
+  }
 });

@@ -60,7 +60,7 @@ function openPostModal() {
     const token = localStorage.getItem("authToken");
 
     try {
-      const response = await fetch("http://localhost/api/posts", {
+      const response = await fetch("/api/posts", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
