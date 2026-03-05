@@ -447,8 +447,7 @@ async function loadComments(postId) {
       </div>
 
       <!-- MENU 3 POINTS -->
-      ${
-        comment.user.id === window.currentUserId
+      ${comment.user.id === window.currentUserId
           ? `
         <div class="relative">
           <button class="comment-menu-btn text-black px-2" data-id="${comment.id}">
@@ -470,7 +469,7 @@ async function loadComments(postId) {
         </div>
         `
           : ""
-      }
+        }
     </div>
 
     <p class="comment-content text-black mt-2">
@@ -760,3 +759,58 @@ if (sidebarPostBtn) {
     openPostModal();
   });
 }
+
+// Sélection des éléments
+const menuBtn = document.getElementById('menu-btn');
+const closeBtn = document.getElementById('close-btn');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const searchTrigger = document.getElementById('search-trigger');
+const mobileSearch = document.getElementById('mobile-search-bar');
+
+// --- Gestion du Menu Burger ---
+
+const openMenu = () => {
+  // Si la recherche est ouverte, on la ferme pour éviter les chevauchements
+  if (mobileSearch && !mobileSearch.classList.contains('hidden')) {
+    mobileSearch.classList.add('hidden');
+  }
+  sidebar.classList.remove('-translate-x-full');
+  overlay.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+};
+
+const closeMenu = () => {
+  sidebar.classList.add('-translate-x-full');
+  overlay.classList.add('hidden');
+  document.body.style.overflow = 'auto';
+};
+
+if (menuBtn) menuBtn.addEventListener('click', openMenu);
+if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+if (overlay) overlay.addEventListener('click', closeMenu);
+
+// --- Gestion de la recherche mobile (Apparition vers le bas) ---
+
+if (searchTrigger && mobileSearch) {
+  searchTrigger.addEventListener('click', () => {
+    // Si le menu burger est ouvert, on le ferme d'abord
+    if (!sidebar.classList.contains('-translate-x-full')) {
+      closeMenu();
+    }
+
+    // Alterne l'affichage de la barre de recherche
+    mobileSearch.classList.toggle('hidden');
+
+    // Focus automatique sur l'input pour ouvrir le clavier mobile
+    if (!mobileSearch.classList.contains('hidden')) {
+      const input = mobileSearch.querySelector('input');
+      if (input) input.focus();
+    }
+  });
+}
+
+// Fermeture automatique lors du clic sur un lien du menu
+document.querySelectorAll('.sidebar-item').forEach(link => {
+  link.addEventListener('click', closeMenu);
+});
