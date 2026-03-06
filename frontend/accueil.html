@@ -23,7 +23,10 @@
     >
       <div class="max-w-7xl mx-auto flex justify-between items-center">
         <div class="flex items-center gap-4">
-          <button id="menu-btn" class="text-[#E2F167] text-2xl lg:hidden">
+          <button
+            id="menu-btn"
+            class="text-[#E2F167] text-2xl lg:hidden focus:outline-none"
+          >
             <i class="fa-solid fa-bars"></i>
           </button>
 
@@ -47,7 +50,10 @@
         </div>
 
         <div class="flex items-center gap-4">
-          <button id="search-trigger" class="text-white/80 lg:hidden">
+          <button
+            id="search-trigger"
+            class="text-white/80 lg:hidden focus:outline-none"
+          >
             <i class="fa-solid fa-magnifying-glass text-xl"></i>
           </button>
 
@@ -61,7 +67,10 @@
         </div>
       </div>
 
-      <div id="mobile-search-bar" class="hidden lg:hidden mt-4 relative">
+      <div
+        id="mobile-search-bar"
+        class="hidden lg:hidden mt-4 relative animate-fadeIn"
+      >
         <i
           class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-white/40"
         ></i>
@@ -69,7 +78,7 @@
         <input
           type="text"
           placeholder="Rechercher un post..."
-          class="w-full bg-white/5 border border-white/10 rounded-full text-white py-3 pl-12 pr-4"
+          class="w-full bg-white/5 border border-white/10 rounded-full text-white py-3 pl-12 pr-4 focus:outline-none focus:border-[#E2F167] transition text-sm"
         />
       </div>
     </header>
@@ -77,7 +86,7 @@
     <div class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-8 p-4 md:p-8">
       <aside
         id="sidebar"
-        class="fixed lg:sticky top-0 lg:top-28 left-0 h-full lg:h-fit w-72 lg:w-64 bg-white lg:bg-transparent z-50 lg:z-0 p-6 lg:p-0 transform -translate-x-full lg:translate-x-0 transition"
+        class="fixed lg:sticky top-0 lg:top-28 left-0 h-full lg:h-fit w-72 lg:w-64 bg-white lg:bg-transparent z-50 lg:z-0 p-6 lg:p-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none overflow-y-auto"
       >
         <div class="flex justify-between items-center lg:hidden mb-8">
           <span class="font-bold text-xl text-black">Menu</span>
@@ -92,28 +101,28 @@
           >
             <a
               href="accueil.html"
-              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5"
+              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 font-medium transition"
             >
               <i class="fa-solid fa-house w-6"></i> Accueil
             </a>
 
             <a
               href="profil.html"
-              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5"
+              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 font-medium transition"
             >
               <i class="fa-solid fa-user w-6"></i> Profil
             </a>
 
             <a
               href="#"
-              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5"
+              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 font-medium transition"
             >
               <i class="fa-solid fa-bell w-6"></i> Notifications
             </a>
 
             <a
               href="delete-account.html"
-              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5"
+              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 font-medium transition"
             >
               <i class="fa-solid fa-gear w-6"></i> Gérer mon compte
             </a>
@@ -121,7 +130,7 @@
             <a
               href="#"
               id="post-btn"
-              class="mt-4 bg-black text-white text-center font-bold py-3 rounded-xl hover:scale-105"
+              class="mt-4 bg-black text-white text-center font-bold py-3 rounded-xl hover:scale-105 transition-all"
             >
               Poster
             </a>
@@ -132,28 +141,28 @@
           >
             <a
               href="apropos.html"
-              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5"
+              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 font-medium transition"
             >
               <i class="fa-solid fa-circle-info w-6"></i> À propos
             </a>
 
             <a
               href="contact.html"
-              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5"
+              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 font-medium transition"
             >
               <i class="fa-solid fa-envelope w-6"></i> Contact
             </a>
 
             <a
               href="aide.html"
-              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5"
+              class="sidebar-item text-black flex items-center gap-3 p-3 rounded-xl hover:bg-black/5 font-medium transition"
             >
               <i class="fa-solid fa-circle-question w-6"></i> Aide
             </a>
 
             <a
               href="#"
-              class="mt-4 text-black flex items-center justify-center gap-2 rounded-xl border border-black hover:border-red-600 hover:text-red-600 py-3 font-bold"
+              class="mt-4 text-black flex items-center justify-center gap-2 rounded-xl border border-black hover:border-red-600 hover:text-red-600 py-3 font-bold transition"
             >
               <i class="fa-solid fa-power-off"></i> Déconnexion
             </a>
@@ -254,14 +263,14 @@
         <div class="flex justify-end gap-3 mt-6">
           <button
             id="cancelEditBtn"
-            class="px-4 py-2 rounded-lg border border-red-600 text-red-600 hover:bg-red-50"
+            class="px-4 py-2 rounded-lg border border-red-600 text-red-600 hover:bg-red-50 transition"
           >
             Annuler
           </button>
 
           <button
             id="saveEditBtn"
-            class="px-4 py-2 rounded-lg bg-black text-white hover:bg-gray-800"
+            class="px-4 py-2 rounded-lg bg-black text-white hover:bg-gray-800 transition"
           >
             Enregistrer
           </button>

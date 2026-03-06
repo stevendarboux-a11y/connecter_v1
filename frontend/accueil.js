@@ -1,31 +1,55 @@
+// ===================================
+// AUTHENTIFICATION & VARIABLES GLOBALES
+// ===================================
+
+// récupération du token d'authentification stocké dans le localStorage
 const token = localStorage.getItem("authToken");
+
+// conteneur HTML qui va contenir tous les posts
 const postsContainer = document.getElementById("postsContainer");
 
+// variables utilisées pour savoir quel élément est en cours de modification
 let editingType = null;
 let editingId = null;
+
+// ===================================
+// RÉFÉRENCES DU MODAL DE MODIFICATION
+// ===================================
 
 const editModal = document.getElementById("editModal");
 const editInput = document.getElementById("editContentInput");
 const editTitle = document.getElementById("editModalTitle");
 const saveEditBtn = document.getElementById("saveEditBtn");
 const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+// éléments utilisés pour gérer les images lors de la modification d'un post
 const editImageInput = document.getElementById("editImageInput");
 const removeImageCheckbox = document.getElementById("removeImageCheckbox");
 const currentImageContainer = document.getElementById("currentImageContainer");
 const currentPostImage = document.getElementById("currentPostImage");
 
+// ==================================
+// VÉRIFICATION DE L'AUTHENTIFICATION
+// ==================================
+
+// si aucun token n'est présent → redirection vers la page de connexion
 if (!token) {
   window.location.href = "index.html";
 }
 
+// ==================================
+// RÉCUPÉRATION DU PROFIL UTILISATEUR
+// ==================================
+
 async function fetchUserProfile() {
-  // Récupérer le profil de l'utilisateur connecté
+  // fonction qui récupère les informations de l'utilisateur connecté via l'API
+
   try {
     const response = await fetch("http://localhost/api/user", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${token}`, // envoi du token d'authentification
       },
     });
 
@@ -35,13 +59,18 @@ async function fetchUserProfile() {
 
     const user = await response.json();
     const userData = user.user;
+
+    // stockage de l'id de l'utilisateur pour vérifier la propriété des posts
     window.currentUserId = userData.id;
 
+    // création des initiales pour afficher l'avatar
     const initials =
       userData.first_name.charAt(0).toUpperCase() +
       userData.last_name.charAt(0).toUpperCase();
 
     const avatar = document.getElementById("userAvatar");
+
+    // affichage des initiales dans l'avatar
     avatar.textContent = initials;
   } catch (error) {
     console.error("Erreur:", error);
@@ -51,8 +80,13 @@ async function fetchUserProfile() {
   }
 }
 
+// ===================================
+// RÉCUPÉRATION ET AFFICHAGE DES POSTS
+// ===================================
+
 async function fetchPosts() {
   try {
+    // appel API pour récupérer tous les posts
     const response = await fetch("http://localhost/api/posts", {
       method: "GET",
       headers: {
@@ -67,15 +101,21 @@ async function fetchPosts() {
       throw new Error("Erreur lors de la récupération des posts");
     }
 
+    // conversion de la réponse en JSON
     const posts = await response.json();
     console.log(posts);
 
+    // reset du conteneur avant d'afficher les posts
     postsContainer.innerHTML = "";
 
+    // boucle sur tous les posts récupérés
     posts.forEach((post) => {
+      // création dynamique d'un élément HTML pour chaque post
       const article = document.createElement("article");
+
       article.className = "bg-[#F5F5F5] border border-white/10 rounded-3xl p-6";
 
+      // génération du contenu HTML du post
       article.innerHTML = `
         <div class="flex justify-between items-start mb-4">
           <div class="flex gap-4">
@@ -161,6 +201,7 @@ async function fetchPosts() {
         ></div>
       `;
 
+      // ajout du post dans le DOM
       postsContainer.appendChild(article);
     });
   } catch (error) {
@@ -169,25 +210,45 @@ async function fetchPosts() {
   }
 }
 
+// =========================
+// INITIALISATION DE LA PAGE
+// =========================
+
+// chargement du profil puis des posts au démarrage
 (async () => {
   await fetchUserProfile();
   await fetchPosts();
 })();
 
+// ====================================
+// GESTION DES INTERACTIONS UTILISATEUR
+// ====================================
+
 postsContainer.addEventListener("click", async (e) => {
+  // ================================
+  // OUVERTURE DU MENU POST (3 POINTS)
+  // ================================
+
   const menuBtn = e.target.closest(".post-menu-btn");
 
   if (menuBtn) {
     const postId = menuBtn.dataset.id;
+
     const menu = document.getElementById(`menu-${postId}`);
 
+    // fermeture des autres menus ouverts
     document.querySelectorAll(".post-menu").forEach((m) => {
       if (m !== menu) m.classList.add("hidden");
     });
 
     menu.classList.toggle("hidden");
+
     return;
   }
+
+  // =====================
+  // SUPPRESSION D'UN POST
+  // =====================
 
   const deletePostBtn = e.target.closest(".delete-post");
 
@@ -206,6 +267,7 @@ postsContainer.addEventListener("click", async (e) => {
 
       if (!response.ok) throw new Error();
 
+      // recharge les posts après suppression
       await fetchPosts();
     } catch (error) {
       console.error("Erreur suppression:", error);
@@ -213,6 +275,10 @@ postsContainer.addEventListener("click", async (e) => {
 
     return;
   }
+
+  // ======================
+  // MODIFICATION D'UN POST
+  // ======================
 
   const editPostBtn = e.target.closest(".edit-post");
 
@@ -228,14 +294,15 @@ postsContainer.addEventListener("click", async (e) => {
     editingType = "post";
     editingId = postId;
 
+    // pré-remplissage du modal avec le contenu du post
     editTitle.textContent = "Modifier le post";
     editInput.value = currentContent;
 
-    // RESET checkbox
+    // reset des champs image
     removeImageCheckbox.checked = false;
     editImageInput.value = "";
 
-    // 🔥 gestion image actuelle
+    // affichage de l'image actuelle si elle existe
     if (imageElement) {
       currentImageContainer.classList.remove("hidden");
       currentPostImage.src = imageElement.src;
@@ -243,13 +310,19 @@ postsContainer.addEventListener("click", async (e) => {
       currentImageContainer.classList.add("hidden");
     }
 
+    // ouverture du modal
     editModal.classList.remove("hidden");
     editModal.classList.add("flex");
 
     return;
   }
 
+  // ================
+  // SYSTÈME DE LIKE
+  // ================
+
   const likeBtn = e.target.closest(".like-btn");
+
   if (likeBtn) {
     const postId = likeBtn.dataset.id;
     const liked = likeBtn.dataset.liked === "true";
@@ -270,6 +343,7 @@ postsContainer.addEventListener("click", async (e) => {
         throw new Error("Erreur lors du like");
       }
 
+      // recharge les posts pour mettre à jour les likes
       await fetchPosts();
     } catch (error) {
       console.error("Erreur:", error);
@@ -278,13 +352,20 @@ postsContainer.addEventListener("click", async (e) => {
     return;
   }
 
+  // ==========================
+  // OUVERTURE DES COMMENTAIRES
+  // ==========================
+
   const commentBtn = e.target.closest(".comment-toggle");
+
   if (commentBtn) {
     const postId = commentBtn.dataset.id;
     const section = document.getElementById(`comments-${postId}`);
 
+    // affichage ou fermeture des commentaires
     section.classList.toggle("hidden");
 
+    // chargement des commentaires seulement la première fois
     if (!section.dataset.loaded) {
       await loadComments(postId);
       section.dataset.loaded = "true";
@@ -293,6 +374,10 @@ postsContainer.addEventListener("click", async (e) => {
     return;
   }
 });
+
+// ===========================
+// CHARGEMENT DES COMMENTAIRES
+// ===========================
 
 async function loadComments(postId) {
   try {
@@ -314,9 +399,11 @@ async function loadComments(postId) {
     const section = document.getElementById(`comments-${postId}`);
     section.innerHTML = "";
 
+    // conteneur scrollable pour la liste des commentaires
     const commentsContainer = document.createElement("div");
     commentsContainer.className = "comments-list h-64 overflow-y-auto pr-2";
 
+    // affichage des commentaires existants
     comments.forEach((comment) => {
       const div = document.createElement("div");
       div.className = "flex items-start gap-4 mb-4";
@@ -343,6 +430,10 @@ async function loadComments(postId) {
 
     section.appendChild(commentsContainer);
 
+    // =================================
+    // FORMULAIRE D'AJOUT DE COMMENTAIRE
+    // =================================
+
     const formDiv = document.createElement("div");
     formDiv.className = "flex gap-2 mt-4";
 
@@ -362,6 +453,10 @@ async function loadComments(postId) {
 
     const textarea = formDiv.querySelector("textarea");
     const button = formDiv.querySelector("button");
+
+    // ======================
+    // AJOUT D'UN COMMENTAIRE
+    // ======================
 
     button.addEventListener("click", async () => {
       const content = textarea.value.trim();
@@ -387,6 +482,7 @@ async function loadComments(postId) {
         const data = await response.json();
         const newComment = data.comment;
 
+        // ajout du commentaire dans le DOM
         const div = document.createElement("div");
         div.className = "flex items-start gap-4 mb-4";
 
@@ -409,6 +505,7 @@ async function loadComments(postId) {
 
         commentsContainer.appendChild(div);
 
+        // mise à jour du compteur de commentaires
         const counterBtn = document.getElementById(`comment-count-${postId}`);
 
         if (counterBtn) {
@@ -417,6 +514,7 @@ async function loadComments(postId) {
 
           if (match) {
             const newCount = parseInt(match[0]) + 1;
+
             counterBtn.innerHTML = `
               <i class="fa-regular fa-comment"></i>
               ${newCount} Commentaires
@@ -434,43 +532,56 @@ async function loadComments(postId) {
     alert("Une erreur est survenue lors de la récupération des commentaires.");
   }
 }
+
+// =====================
+// MENU MOBILE / SIDEBAR
+// =====================
+
 const menuBtn = document.getElementById("menu-btn");
 const closeBtn = document.getElementById("close-btn");
 const sidebar = document.getElementById("sidebar");
 const overlay = document.getElementById("overlay");
 const searchTrigger = document.getElementById("search-trigger");
 const mobileSearch = document.getElementById("mobile-search-bar");
-const sidebarLinks = document.querySelectorAll(".sidebar-item"); // On récupère tous les liens
+const sidebarLinks = document.querySelectorAll(".sidebar-item");
 
-// Ouvrir le menu
+// ouverture du menu mobile
 menuBtn.addEventListener("click", () => {
   sidebar.classList.remove("-translate-x-full");
   overlay.classList.remove("hidden");
-  document.body.style.overflow = "hidden"; // Empêche le scroll du fond
+  document.body.style.overflow = "hidden";
 });
 
-// Fonction pour fermer le menu
+// fermeture du menu mobile
 const closeMenu = () => {
   sidebar.classList.add("-translate-x-full");
   overlay.classList.add("hidden");
-  document.body.style.overflow = "auto"; // Réactive le scroll
+  document.body.style.overflow = "auto";
 };
 
 closeBtn.addEventListener("click", closeMenu);
 overlay.addEventListener("click", closeMenu);
 
-// Fermer le menu automatiquement quand on clique sur un lien (très important sur mobile)
+// fermeture automatique du menu lorsqu'on clique sur un lien
 sidebarLinks.forEach((link) => {
   link.addEventListener("click", closeMenu);
 });
 
-// Afficher/Cacher la barre de recherche mobile
+// =========================
+// BARRE DE RECHERCHE MOBILE
+// =========================
+
 searchTrigger.addEventListener("click", () => {
   mobileSearch.classList.toggle("hidden");
+
   if (!mobileSearch.classList.contains("hidden")) {
-    mobileSearch.querySelector("input").focus(); // Met le focus sur l'input direct
+    mobileSearch.querySelector("input").focus();
   }
 });
+
+// ======================================
+// OUVERTURE DU MODAL DE CRÉATION DE POST
+// ======================================
 
 const postBtn = document.getElementById("post-btn");
 
@@ -479,9 +590,14 @@ postBtn.addEventListener("click", (e) => {
   openPostModal();
 });
 
+// ==================================
+// FERMETURE DU MODAL DE MODIFICATION
+// ==================================
+
 function closeEditModal() {
   editModal.classList.add("hidden");
   editModal.classList.remove("flex");
+
   editingId = null;
   editingType = null;
 }
@@ -490,12 +606,17 @@ cancelEditBtn.addEventListener("click", () => {
   closeEditModal();
 });
 
+// =======================================
+// SAUVEGARDE DE LA MODIFICATION D'UN POST
+// =======================================
+
 saveEditBtn.addEventListener("click", async () => {
   const newContent = editInput.value.trim();
   const newImage = editImageInput.files[0];
   const removeImage = removeImageCheckbox.checked;
 
   const formData = new FormData();
+
   formData.append("content", newContent);
 
   if (newImage) {
@@ -506,7 +627,7 @@ saveEditBtn.addEventListener("click", async () => {
     formData.append("remove_image", "1");
   }
 
-  // 🔥 Laravel attend PUT → on spoof
+  // Laravel attend PUT → on simule la requête
   formData.append("_method", "PUT");
 
   try {
@@ -521,11 +642,17 @@ saveEditBtn.addEventListener("click", async () => {
     if (!response.ok) throw new Error();
 
     closeEditModal();
+
+    // recharge les posts après modification
     await fetchPosts();
   } catch (error) {
     console.error("Erreur modification :", error);
   }
 });
+
+// ====================================
+// FERMETURE DU MODAL SI CLIC EXTÉRIEUR
+// ====================================
 
 editModal.addEventListener("click", (e) => {
   if (e.target === editModal) {
@@ -533,9 +660,11 @@ editModal.addEventListener("click", (e) => {
   }
 });
 
+// ===============================
+// FERMETURE AUTOMATIQUE DES MENUS
+// ===============================
+
 document.addEventListener("click", (e) => {
-  // Si on clique PAS sur le bouton 3 points
-  // et PAS dans le menu
   if (!e.target.closest(".post-menu-btn") && !e.target.closest(".post-menu")) {
     document.querySelectorAll(".post-menu").forEach((menu) => {
       menu.classList.add("hidden");
