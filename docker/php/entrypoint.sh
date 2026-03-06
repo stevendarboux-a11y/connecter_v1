@@ -20,5 +20,9 @@
 
   php artisan migrate --force
 
+
+  # Crée le lien storage -> public/storage
+  php artisan storage:link || true
+
   exec php-fpm
   # Lance les migrations Laravel, puis démarre PHP-FPM. exec remplace le processus shell par php-fpm (bonne pratique Docker).
