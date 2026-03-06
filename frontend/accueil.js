@@ -29,15 +29,6 @@ const currentImageContainer = document.getElementById("currentImageContainer");
 const currentPostImage = document.getElementById("currentPostImage");
 
 // ==================================
-// VÉRIFICATION DE L'AUTHENTIFICATION
-// ==================================
-
-// si aucun token n'est présent → redirection vers la page de connexion
-if (!token) {
-  window.location.href = "index.html";
-}
-
-// ==================================
 // RÉCUPÉRATION DU PROFIL UTILISATEUR
 // ==================================
 
@@ -120,11 +111,16 @@ async function fetchPosts() {
         <div class="flex justify-between items-start mb-4">
           <div class="flex gap-4">
             <div class="w-12 h-12 rounded-full bg-black shrink-0 flex items-center justify-center text-white font-bold">
-              ${post.user.first_name.charAt(0)}${post.user.last_name.charAt(0)}
+              ${
+                post.user && !post.user.deleted_at
+                  ? post.user.first_name.charAt(0) +
+                    post.user.last_name.charAt(0)
+                  : "?"
+              }
             </div>
             <div>
               <p class="text-black font-bold">
-                ${post.user.first_name} ${post.user.last_name}
+                ${post.user ? post.user.display_name : "Utilisateur supprimé"}
                 <span class="text-black font-normal">• Utilisateur</span>
               </p>
               <p class="text-black text-xs">
@@ -134,7 +130,7 @@ async function fetchPosts() {
           </div>
           <div class="relative">
           ${
-            post.user.id === window.currentUserId
+            post.user && post.user.id === window.currentUserId
               ? `
           <button class="post-menu-btn text-black px-2" data-id="${post.id}">
             <i class="fa-solid fa-ellipsis"></i>
