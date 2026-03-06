@@ -9,6 +9,10 @@ const editInput = document.getElementById("editContentInput");
 const editTitle = document.getElementById("editModalTitle");
 const saveEditBtn = document.getElementById("saveEditBtn");
 const cancelEditBtn = document.getElementById("cancelEditBtn");
+const editImageInput = document.getElementById("editImageInput");
+const removeImageCheckbox = document.getElementById("removeImageCheckbox");
+const currentImageContainer = document.getElementById("currentImageContainer");
+const currentPostImage = document.getElementById("currentPostImage");
 
 if (!token) {
   window.location.href = "index.html";
@@ -89,34 +93,44 @@ async function fetchPosts() {
             </div>
           </div>
           <div class="relative">
-  ${
-    post.user.id === window.currentUserId
-      ? `
-  <button class="post-menu-btn text-black px-2" data-id="${post.id}">
-    <i class="fa-solid fa-ellipsis"></i>
-  </button>
-
-  <div class="post-menu hidden absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-lg border border-slate-200 z-20"
-       id="menu-${post.id}">
-    <button class="edit-post block w-full text-left px-4 py-2 hover:bg-slate-100 text-sm text-black"
-            data-id="${post.id}">
-      Modifier
-    </button>
-
-    <button class="delete-post block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 text-sm"
-            data-id="${post.id}">
-      Supprimer
-    </button>
-  </div>
-  `
-      : ""
-  }
-</div>
+          ${
+            post.user.id === window.currentUserId
+              ? `
+          <button class="post-menu-btn text-black px-2" data-id="${post.id}">
+            <i class="fa-solid fa-ellipsis"></i>
+          </button>
+          
+          <div class="post-menu hidden absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-lg border border-slate-200 z-20"
+               id="menu-${post.id}">
+            <button class="edit-post block w-full text-left px-4 py-2 hover:bg-slate-100 text-sm text-black"
+                    data-id="${post.id}">
+              Modifier
+            </button>
+          
+            <button class="delete-post block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 text-sm"
+                    data-id="${post.id}">
+              Supprimer
+            </button>
+          </div>
+          `
+              : ""
+          }
+        </div>
         </div>
 
         <p class="post-content text-black leading-relaxed mb-6">
           ${post.content}
         </p>
+
+        ${
+          post.image_path
+            ? `<img 
+                src="/storage/${post.image_path}" 
+                class="rounded-xl mt-3 w-full max-h-96 object-cover"
+                onerror="this.style.display='none'"
+              >`
+            : ""
+        }
 
         <div class="flex gap-6 border-t border-white/10 pt-4">
           <button 
@@ -207,6 +221,7 @@ postsContainer.addEventListener("click", async (e) => {
 
     const article = editPostBtn.closest("article");
     const contentElement = article.querySelector(".post-content");
+    const imageElement = article.querySelector("img");
 
     const currentContent = contentElement.textContent.trim();
 
@@ -216,10 +231,20 @@ postsContainer.addEventListener("click", async (e) => {
     editTitle.textContent = "Modifier le post";
     editInput.value = currentContent;
 
+    // RESET checkbox
+    removeImageCheckbox.checked = false;
+    editImageInput.value = "";
+
+    // 🔥 gestion image actuelle
+    if (imageElement) {
+      currentImageContainer.classList.remove("hidden");
+      currentPostImage.src = imageElement.src;
+    } else {
+      currentImageContainer.classList.add("hidden");
+    }
+
     editModal.classList.remove("hidden");
     editModal.classList.add("flex");
-
-    console.log("CLICK EDIT POST");
 
     return;
   }
@@ -430,22 +455,36 @@ cancelEditBtn.addEventListener("click", () => {
 
 saveEditBtn.addEventListener("click", async () => {
   const newContent = editInput.value.trim();
-  if (!newContent) return;
+  const newImage = editImageInput.files[0];
+  const removeImage = removeImageCheckbox.checked;
+
+  const formData = new FormData();
+  formData.append("content", newContent);
+
+  if (newImage) {
+    formData.append("image", newImage);
+  }
+
+  if (removeImage) {
+    formData.append("remove_image", "1");
+  }
+
+  // 🔥 Laravel attend PUT → on spoof
+  formData.append("_method", "PUT");
 
   try {
     const response = await fetch(`/api/posts/${editingId}`, {
-      method: "PUT",
+      method: "POST",
       headers: {
-        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ content: newContent }),
+      body: formData,
     });
 
     if (!response.ok) throw new Error();
 
     closeEditModal();
-    await fetchPosts(); // recharge les posts
+    await fetchPosts();
   } catch (error) {
     console.error("Erreur modification :", error);
   }

@@ -7,7 +7,10 @@ const editInput = document.getElementById("editContentInput");
 const editTitle = document.getElementById("editModalTitle");
 const saveEditBtn = document.getElementById("saveEditBtn");
 const cancelEditBtn = document.getElementById("cancelEditBtn");
-
+const editImageInput = document.getElementById("editImageInput");
+const removeImageCheckbox = document.getElementById("removeImageCheckbox");
+const currentImageContainer = document.getElementById("currentImageContainer");
+const currentPostImage = document.getElementById("currentPostImage");
 // ===============================
 // AUTH
 // ===============================
@@ -148,6 +151,16 @@ async function fetchMyPosts() {
           ${post.content}
         </p>
 
+        ${
+          post.image_path
+            ? `<img 
+                src="/storage/${post.image_path}" 
+                class="rounded-xl mt-3 w-full max-h-96 object-cover"
+                onerror="this.style.display='none'"
+              >`
+            : ""
+        }
+
         <div class="flex gap-6 border-t border-white/10 pt-4">
           <button 
             class="like-btn flex items-center gap-2 text-sm text-black"
@@ -254,11 +267,7 @@ if (postsContainer) {
 
       const article = editPostBtn.closest("article");
       const contentElement = article.querySelector(".post-content");
-
-      if (!contentElement) {
-        console.log("Contenu non trouvé");
-        return;
-      }
+      const imageElement = article.querySelector("img");
 
       const currentContent = contentElement.textContent.trim();
 
@@ -266,7 +275,19 @@ if (postsContainer) {
       editingId = postId;
 
       editTitle.textContent = "Modifier le post";
-      editInput.value = currentContent; // 🔥 pré-remplissage ici
+      editInput.value = currentContent;
+
+      // reset
+      if (removeImageCheckbox) removeImageCheckbox.checked = false;
+      if (editImageInput) editImageInput.value = "";
+
+      // image actuelle
+      if (imageElement && currentImageContainer && currentPostImage) {
+        currentImageContainer.classList.remove("hidden");
+        currentPostImage.src = imageElement.src;
+      } else if (currentImageContainer) {
+        currentImageContainer.classList.add("hidden");
+      }
 
       editModal.classList.remove("hidden");
       editModal.classList.add("flex");
@@ -698,39 +719,65 @@ document.addEventListener("click", (e) => {
 
 saveEditBtn.addEventListener("click", async () => {
   const newContent = editInput.value.trim();
+  const newImage = editImageInput.files[0];
+  const removeImage = removeImageCheckbox.checked;
 
   if (!newContent) return;
 
   try {
     let url = "";
-    let method = "PUT";
+    let method = "POST";
+
+    const formData = new FormData();
+    formData.append("content", newContent);
 
     if (editingType === "post") {
       url = `${API_BASE}/posts/${editingId}`;
+
+      if (newImage) {
+        formData.append("image", newImage);
+      }
+
+      if (removeImage) {
+        formData.append("remove_image", "1");
+      }
+
+      // Laravel spoof PUT
+      formData.append("_method", "PUT");
     }
 
     if (editingType === "comment") {
       url = `${API_BASE}/comments/${editingId}`;
+      method = "PUT";
+
+      const response = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ content: newContent }),
+      });
+
+      if (!response.ok) throw new Error();
+
+      closeEditModal();
+      await fetchMyComments();
+      return;
     }
 
     const response = await fetch(url, {
       method,
       headers: {
-        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ content: newContent }),
+      body: formData,
     });
 
     if (!response.ok) throw new Error();
 
     closeEditModal();
-
-    if (tabComments.classList.contains("text-slate-800")) {
-      await fetchMyComments();
-    } else {
-      await fetchMyPosts();
-    }
+    await fetchMyPosts();
   } catch (error) {
     console.error("Erreur modification:", error);
   }

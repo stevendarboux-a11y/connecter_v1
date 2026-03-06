@@ -299,19 +299,63 @@
     </div>
 
     <!-- EDIT MODAL -->
+    <!-- MODAL EDIT POST -->
     <div
       id="editModal"
       class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50"
     >
       <div class="bg-white w-full max-w-lg rounded-2xl p-6 relative">
         <h2 id="editModalTitle" class="text-lg font-semibold mb-4 text-black">
-          Modifier
+          Modifier le post
         </h2>
 
         <textarea
           id="editContentInput"
           class="w-full border border-slate-300 rounded-xl p-4 h-32 resize-none focus:outline-none focus:ring-2 focus:ring-black text-black"
         ></textarea>
+
+        <!-- IMAGE ACTUELLE -->
+        <div id="currentImageContainer" class="mt-3 hidden">
+          <p class="text-sm text-slate-600 mb-1">Image actuelle</p>
+          <img id="currentPostImage" class="rounded-xl max-h-48 object-cover" />
+        </div>
+
+        <!-- MODIFIER IMAGE -->
+        <div class="mt-4">
+          <p class="text-sm font-semibold text-black mb-2">Modifier l'image</p>
+
+          <label
+            for="editImageInput"
+            class="cursor-pointer inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-black px-4 py-2 rounded-lg text-sm font-medium transition"
+          >
+            <i class="fa-solid fa-image"></i>
+            Choisir une image
+          </label>
+
+          <input
+            type="file"
+            id="editImageInput"
+            accept="image/*"
+            class="hidden"
+          />
+
+          <p id="editImageName" class="text-xs text-gray-500 mt-2"></p>
+
+          <div class="flex items-center gap-2 mt-3">
+            <input
+              type="checkbox"
+              id="removeImageCheckbox"
+              class="w-4 h-4 accent-red-500"
+            />
+
+            <label
+              for="removeImageCheckbox"
+              class="text-sm text-red-500 font-medium cursor-pointer"
+            >
+              Supprimer l'image
+            </label>
+          </div>
+        </div>
 
         <div class="flex justify-end gap-3 mt-6">
           <button
@@ -335,5 +379,6 @@
     <script src="profil.js"></script>
     <script src="post.js"></script>
     <script src="timeAgo.js"></script>
+    <script src="accueil.js"></script>
   </body>
 </html>
