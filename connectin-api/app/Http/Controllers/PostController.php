@@ -56,6 +56,12 @@ class PostController extends Controller
                 ->where('user_id', $userId)
                 ->exists();
 
+                if ($post->user) {
+                $post->user->display_name = $post->user->deleted_at
+                    ? "Utilisateur supprimé"
+                    : $post->user->first_name . " " . $post->user->last_name;
+        }
+
             return $post;
         });
 
