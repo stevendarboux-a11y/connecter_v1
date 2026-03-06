@@ -77,4 +77,13 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Post::class, 'likes')->withTimestamps();
     }
+
+    public function getDisplayNameAttribute()
+    {
+        if ($this->deleted_at) {
+            return "Utilisateur supprimé";
+        }
+    
+        return $this->first_name . " " . $this->last_name;
+    }
 }

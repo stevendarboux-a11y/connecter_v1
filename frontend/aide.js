@@ -7,6 +7,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchTrigger = document.getElementById('search-trigger');
     const mobileSearch = document.getElementById('mobile-search-bar');
 
+    // --- Déconnexion ---
+    const logoutIcon = document.querySelector('.fa-power-off');
+    const logoutBtn = logoutIcon ? logoutIcon.closest('a') : null;
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const token = localStorage.getItem('authToken');
+            try {
+                await fetch('http://localhost/api/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+            } catch (error) {
+                console.error('Erreur déconnexion:', error);
+            }
+            localStorage.removeItem('authToken');
+            window.location.href = 'index.html';
+        });
+    }
+
     // --- Gestion du Menu Mobile ---
     const toggleMenu = (isOpen) => {
         if (isOpen) {
