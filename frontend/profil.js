@@ -7,10 +7,7 @@ const editInput = document.getElementById("editContentInput");
 const editTitle = document.getElementById("editModalTitle");
 const saveEditBtn = document.getElementById("saveEditBtn");
 const cancelEditBtn = document.getElementById("cancelEditBtn");
-const editImageInput = document.getElementById("editImageInput");
-const removeImageCheckbox = document.getElementById("removeImageCheckbox");
-const currentImageContainer = document.getElementById("currentImageContainer");
-const currentPostImage = document.getElementById("currentPostImage");
+
 // ===============================
 // AUTH
 // ===============================
@@ -151,16 +148,6 @@ async function fetchMyPosts() {
           ${post.content}
         </p>
 
-        ${
-          post.image_path
-            ? `<img 
-                src="/storage/${post.image_path}" 
-                class="rounded-xl mt-3 w-full max-h-96 object-cover"
-                onerror="this.style.display='none'"
-              >`
-            : ""
-        }
-
         <div class="flex gap-6 border-t border-white/10 pt-4">
           <button 
             class="like-btn flex items-center gap-2 text-sm text-black"
@@ -267,7 +254,11 @@ if (postsContainer) {
 
       const article = editPostBtn.closest("article");
       const contentElement = article.querySelector(".post-content");
-      const imageElement = article.querySelector("img");
+
+      if (!contentElement) {
+        console.log("Contenu non trouvé");
+        return;
+      }
 
       const currentContent = contentElement.textContent.trim();
 
@@ -275,19 +266,7 @@ if (postsContainer) {
       editingId = postId;
 
       editTitle.textContent = "Modifier le post";
-      editInput.value = currentContent;
-
-      // reset
-      if (removeImageCheckbox) removeImageCheckbox.checked = false;
-      if (editImageInput) editImageInput.value = "";
-
-      // image actuelle
-      if (imageElement && currentImageContainer && currentPostImage) {
-        currentImageContainer.classList.remove("hidden");
-        currentPostImage.src = imageElement.src;
-      } else if (currentImageContainer) {
-        currentImageContainer.classList.add("hidden");
-      }
+      editInput.value = currentContent; // 🔥 pré-remplissage ici
 
       editModal.classList.remove("hidden");
       editModal.classList.add("flex");
@@ -468,8 +447,7 @@ async function loadComments(postId) {
       </div>
 
       <!-- MENU 3 POINTS -->
-      ${
-        comment.user.id === window.currentUserId
+      ${comment.user.id === window.currentUserId
           ? `
         <div class="relative">
           <button class="comment-menu-btn text-black px-2" data-id="${comment.id}">
@@ -491,7 +469,7 @@ async function loadComments(postId) {
         </div>
         `
           : ""
-      }
+        }
     </div>
 
     <p class="comment-content text-black mt-2">
@@ -719,65 +697,39 @@ document.addEventListener("click", (e) => {
 
 saveEditBtn.addEventListener("click", async () => {
   const newContent = editInput.value.trim();
-  const newImage = editImageInput.files[0];
-  const removeImage = removeImageCheckbox.checked;
 
   if (!newContent) return;
 
   try {
     let url = "";
-    let method = "POST";
-
-    const formData = new FormData();
-    formData.append("content", newContent);
+    let method = "PUT";
 
     if (editingType === "post") {
       url = `${API_BASE}/posts/${editingId}`;
-
-      if (newImage) {
-        formData.append("image", newImage);
-      }
-
-      if (removeImage) {
-        formData.append("remove_image", "1");
-      }
-
-      // Laravel spoof PUT
-      formData.append("_method", "PUT");
     }
 
     if (editingType === "comment") {
       url = `${API_BASE}/comments/${editingId}`;
-      method = "PUT";
-
-      const response = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ content: newContent }),
-      });
-
-      if (!response.ok) throw new Error();
-
-      closeEditModal();
-      await fetchMyComments();
-      return;
     }
 
     const response = await fetch(url, {
       method,
       headers: {
+        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: formData,
+      body: JSON.stringify({ content: newContent }),
     });
 
     if (!response.ok) throw new Error();
 
     closeEditModal();
-    await fetchMyPosts();
+
+    if (tabComments.classList.contains("text-slate-800")) {
+      await fetchMyComments();
+    } else {
+      await fetchMyPosts();
+    }
   } catch (error) {
     console.error("Erreur modification:", error);
   }
@@ -809,56 +761,56 @@ if (sidebarPostBtn) {
 }
 
 // Sélection des éléments
-const menuBtn = document.getElementById("menu-btn");
-const closeBtn = document.getElementById("close-btn");
-const sidebar = document.getElementById("sidebar");
-const overlay = document.getElementById("overlay");
-const searchTrigger = document.getElementById("search-trigger");
-const mobileSearch = document.getElementById("mobile-search-bar");
+const menuBtn = document.getElementById('menu-btn');
+const closeBtn = document.getElementById('close-btn');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('overlay');
+const searchTrigger = document.getElementById('search-trigger');
+const mobileSearch = document.getElementById('mobile-search-bar');
 
 // --- Gestion du Menu Burger ---
 
 const openMenu = () => {
   // Si la recherche est ouverte, on la ferme pour éviter les chevauchements
-  if (mobileSearch && !mobileSearch.classList.contains("hidden")) {
-    mobileSearch.classList.add("hidden");
+  if (mobileSearch && !mobileSearch.classList.contains('hidden')) {
+    mobileSearch.classList.add('hidden');
   }
-  sidebar.classList.remove("-translate-x-full");
-  overlay.classList.remove("hidden");
-  document.body.style.overflow = "hidden";
+  sidebar.classList.remove('-translate-x-full');
+  overlay.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
 };
 
 const closeMenu = () => {
-  sidebar.classList.add("-translate-x-full");
-  overlay.classList.add("hidden");
-  document.body.style.overflow = "auto";
+  sidebar.classList.add('-translate-x-full');
+  overlay.classList.add('hidden');
+  document.body.style.overflow = 'auto';
 };
 
-if (menuBtn) menuBtn.addEventListener("click", openMenu);
-if (closeBtn) closeBtn.addEventListener("click", closeMenu);
-if (overlay) overlay.addEventListener("click", closeMenu);
+if (menuBtn) menuBtn.addEventListener('click', openMenu);
+if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+if (overlay) overlay.addEventListener('click', closeMenu);
 
 // --- Gestion de la recherche mobile (Apparition vers le bas) ---
 
 if (searchTrigger && mobileSearch) {
-  searchTrigger.addEventListener("click", () => {
+  searchTrigger.addEventListener('click', () => {
     // Si le menu burger est ouvert, on le ferme d'abord
-    if (!sidebar.classList.contains("-translate-x-full")) {
+    if (!sidebar.classList.contains('-translate-x-full')) {
       closeMenu();
     }
 
     // Alterne l'affichage de la barre de recherche
-    mobileSearch.classList.toggle("hidden");
+    mobileSearch.classList.toggle('hidden');
 
     // Focus automatique sur l'input pour ouvrir le clavier mobile
-    if (!mobileSearch.classList.contains("hidden")) {
-      const input = mobileSearch.querySelector("input");
+    if (!mobileSearch.classList.contains('hidden')) {
+      const input = mobileSearch.querySelector('input');
       if (input) input.focus();
     }
   });
 }
 
 // Fermeture automatique lors du clic sur un lien du menu
-document.querySelectorAll(".sidebar-item").forEach((link) => {
-  link.addEventListener("click", closeMenu);
+document.querySelectorAll('.sidebar-item').forEach(link => {
+  link.addEventListener('click', closeMenu);
 });

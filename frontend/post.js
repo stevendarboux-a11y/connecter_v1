@@ -29,75 +29,6 @@ function openPostModal() {
 
   modal.appendChild(textarea);
 
-  // input file caché
-  const imageInput = document.createElement("input");
-  imageInput.type = "file";
-  imageInput.accept = "image/*";
-  imageInput.className = "hidden";
-
-  modal.appendChild(imageInput);
-
-  // bouton choisir image
-  const imageButton = document.createElement("button");
-  imageButton.type = "button";
-  imageButton.innerHTML = `<i class="fa-solid fa-image"></i> Ajouter une image`;
-  imageButton.className =
-    "mt-3 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-black flex items-center gap-2 transition";
-
-  modal.appendChild(imageButton);
-
-  imageButton.addEventListener("click", () => {
-    imageInput.click();
-  });
-
-  // nom du fichier
-  const fileName = document.createElement("p");
-  fileName.className = "text-sm text-gray-500 mt-2";
-  fileName.textContent = "Aucune image sélectionnée";
-
-  modal.appendChild(fileName);
-
-  // preview image
-  const imagePreview = document.createElement("img");
-  imagePreview.className =
-    "hidden mt-3 rounded-xl max-h-64 object-cover border";
-  modal.appendChild(imagePreview);
-
-  // bouton supprimer image
-  const removeImageBtn = document.createElement("button");
-  removeImageBtn.textContent = "Supprimer l'image";
-  removeImageBtn.className =
-    "hidden mt-2 text-sm text-red-500 hover:text-red-600";
-
-  modal.appendChild(removeImageBtn);
-
-  imageInput.addEventListener("change", () => {
-    if (imageInput.files.length > 0) {
-      const file = imageInput.files[0];
-
-      fileName.textContent = "Image sélectionnée : " + file.name;
-
-      imagePreview.src = URL.createObjectURL(file);
-      imagePreview.classList.remove("hidden");
-
-      removeImageBtn.classList.remove("hidden");
-    } else {
-      fileName.textContent = "Aucune image sélectionnée";
-      imagePreview.classList.add("hidden");
-      removeImageBtn.classList.add("hidden");
-    }
-  });
-
-  removeImageBtn.addEventListener("click", () => {
-    imageInput.value = "";
-
-    fileName.textContent = "Aucune image sélectionnée";
-
-    imagePreview.classList.add("hidden");
-
-    removeImageBtn.classList.add("hidden");
-  });
-
   const buttonsContainer = document.createElement("div");
   buttonsContainer.className = "flex justify-end gap-3 mt-4";
 
@@ -123,24 +54,19 @@ function openPostModal() {
 
   submitBtn.addEventListener("click", async () => {
     const content = textarea.value.trim();
+
     if (!content) return;
 
     const token = localStorage.getItem("authToken");
-
-    const formData = new FormData();
-    formData.append("content", content);
-
-    if (imageInput.files[0]) {
-      formData.append("image_path", imageInput.files[0]);
-    }
 
     try {
       const response = await fetch("/api/posts", {
         method: "POST",
         headers: {
+          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: formData,
+        body: JSON.stringify({ content }),
       });
 
       if (!response.ok) {
@@ -149,6 +75,7 @@ function openPostModal() {
 
       overlay.remove();
 
+      // Rafraîchir la page pour voir le nouveau post
       window.location.reload();
     } catch (error) {
       console.error(error);
