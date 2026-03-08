@@ -32,6 +32,7 @@ Route::middleware('auth:sanctum')->group(function () {
  
     // Posts
     Route::get('/posts', [PostController::class, 'index']);
+    Route::get('/user/posts', [PostController::class, 'myPosts']);
     Route::post('/posts', [PostController::class, 'store']);
     Route::get('/posts/{id}', [PostController::class, 'show']);
     Route::put('/posts/{id}', [PostController::class, 'update']);
@@ -40,9 +41,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // Likes
     Route::post('/posts/{id}/like', [LikeController::class, 'store']);
     Route::delete('/posts/{id}/like', [LikeController::class, 'destroy']);
+    Route::get('/user/likes', [LikeController::class, 'myLikes']);
  
     // Comments
     Route::get('/posts/{id}/comments', [CommentController::class, 'index']);
+    Route::get('/user/comments', [CommentController::class, 'myComments']);
     Route::post('/posts/{id}/comments', [CommentController::class, 'store']);
     Route::put('/comments/{id}', [CommentController::class, 'update']);
     Route::delete('/comments/{id}', [CommentController::class, 'destroy']);

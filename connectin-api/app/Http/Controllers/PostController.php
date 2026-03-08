@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PostController extends Controller
 {
@@ -13,23 +14,25 @@ class PostController extends Controller
      */
     public function store(Request $request)
     {
-        // Valider les données
         $validated = $request->validate([
             "content" => "required|string|max:1000",
-            "image_path" => "nullable|string|max:255"
+            "image_path" => "nullable|image|mimes:jpg,jpeg,png,gif|max:2048"
         ]);
 
-        // Créer le post
+        $imagePath = null;
+
+        if ($request->hasFile('image_path')) {
+            $imagePath = $request->file('image_path')->store('posts', 'public');
+        }
+
         $post = Post::create([
             "user_id" => auth()->id(),
             "content" => $validated['content'],
-            "image_path" => $validated['image_path'] ?? null,
+            "image_path" => $imagePath
         ]);
 
-        // Charger les relations
         $post->load(['user', 'comments', 'likes']);
 
-        // Retourner la réponse
         return response()->json([
             'message' => 'Post créé avec succès',
             'post' => $post
@@ -52,6 +55,12 @@ class PostController extends Controller
             $post->liked_by_user = $post->likes()
                 ->where('user_id', $userId)
                 ->exists();
+
+                if ($post->user) {
+                $post->user->display_name = $post->user->deleted_at
+                    ? "Utilisateur supprimé"
+                    : $post->user->first_name . " " . $post->user->last_name;
+        }
 
             return $post;
         });
@@ -77,35 +86,54 @@ class PostController extends Controller
      * PUT /api/posts/{id}
      */
     public function update(Request $request, $id)
-    {
-        // 1. Récupérer le post
-        $post = Post::findOrFail($id);
+{
+    $post = Post::findOrFail($id);
 
-        // 2. Vérifier le propriétaire
-        if ($post->user_id !== auth()->id()) {
-            return response()->json([
-                'message' => 'Vous n\'êtes pas autorisé à modifier ce post'
-            ], 403);
+    if ($post->user_id !== auth()->id()) {
+        return response()->json([
+            'message' => 'Vous n\'êtes pas autorisé à modifier ce post'
+        ], 403);
+    }
+
+    // validation
+    $validated = $request->validate([
+        "content" => "required|string|max:1000",
+        "image" => "nullable|image|mimes:jpg,jpeg,png,gif|max:2048"
+    ]);
+
+    $post->content = $validated['content'];
+
+    // supprimer image
+    if ($request->remove_image) {
+
+        if ($post->image_path) {
+            Storage::disk('public')->delete($post->image_path);
         }
 
-        // 3. Valider les données
-        $validated = $request->validate([
-            "content" => "required|string|max:1000",
-            "image_path" => "nullable|string|max:255"
-        ]);
-
-        // 4. Mettre à jour
-        $post->update($validated);
-
-        // 5. Charger les relations
-        $post->load(['user', 'comments.user']);
-
-        // 6. Retourner le post modifié
-        return response()->json([
-            'message' => 'Post modifié avec succès',
-            'post' => $post
-        ], 200);
+        $post->image_path = null;
     }
+
+    // remplacer image
+    if ($request->hasFile('image')) {
+
+        if ($post->image_path) {
+            Storage::disk('public')->delete($post->image_path);
+        }
+
+        $path = $request->file('image')->store('posts', 'public');
+
+        $post->image_path = $path;
+    }
+
+    $post->save();
+
+    $post->load(['user','comments.user']);
+
+    return response()->json([
+        'message' => 'Post modifié avec succès',
+        'post' => $post
+    ], 200);
+}
 
     /**
      * Supprimer un post
@@ -123,6 +151,9 @@ class PostController extends Controller
             ], 403);
         }
 
+        if ($post->image_path) {
+            Storage::disk('public')->delete($post->image_path);
+        }
         // 3. Supprimer le post
         $post->delete();
 
@@ -131,4 +162,25 @@ class PostController extends Controller
             'message' => 'Post supprimé avec succès'
         ], 200);
     }
+
+    public function myPosts(Request $request)
+{
+    $userId = auth()->id();
+
+    $posts = Post::with(['user', 'comments.user'])
+        ->withCount(['likes', 'comments'])
+        ->where('user_id', $userId)
+        ->orderBy('created_at', 'desc')
+        ->get()
+        ->map(function ($post) use ($userId) {
+
+            $post->liked_by_user = $post->likes()
+                ->where('user_id', $userId)
+                ->exists();
+
+            return $post;
+        });
+
+    return response()->json($posts, 200);
+}
 }

@@ -25,6 +25,9 @@ class User extends Authenticatable
         'password',
         'first_name',
         'last_name',
+        'bio',
+        'location',
+        'website',
     ];
 
     /**
@@ -73,5 +76,14 @@ class User extends Authenticatable
     public function likedPosts()
     {
         return $this->belongsToMany(Post::class, 'likes')->withTimestamps();
+    }
+
+    public function getDisplayNameAttribute()
+    {
+        if ($this->deleted_at) {
+            return "Utilisateur supprimé";
+        }
+    
+        return $this->first_name . " " . $this->last_name;
     }
 }

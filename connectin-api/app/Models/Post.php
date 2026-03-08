@@ -23,7 +23,7 @@ class Post extends Model
     // Un Post appartient à un User
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     // Un Post peut avoir plusieurs Comments
