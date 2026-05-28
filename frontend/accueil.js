@@ -566,13 +566,15 @@ sidebarLinks.forEach((link) => {
 // BARRE DE RECHERCHE MOBILE
 // =========================
  
-searchTrigger.addEventListener("click", () => {
-  mobileSearch.classList.toggle("hidden");
- 
-  if (!mobileSearch.classList.contains("hidden")) {
-    mobileSearch.querySelector("input").focus();
-  }
-});
+if (searchTrigger) {
+  searchTrigger.addEventListener("click", () => {
+    mobileSearch.classList.toggle("hidden");
+
+    if (!mobileSearch.classList.contains("hidden")) {
+      mobileSearch.querySelector("input").focus();
+    }
+  });
+}
  
 // ======================================
 // OUVERTURE DU MODAL DE CRÉATION DE POST

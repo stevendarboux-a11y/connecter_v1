@@ -32,3 +32,11 @@ if (searchTrigger && mobileSearch) {
         }
     });
 }
+
+const postBtn = document.getElementById('post-btn');
+if (postBtn) {
+    postBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openPostModal();
+    });
+}
